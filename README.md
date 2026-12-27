@@ -17,11 +17,16 @@ Tải gói ở mục [Releases](../../releases):
 
 - **Máy đã jailbreak:** tệp `.deb` đúng loại máy, `rootless`, `rootfull` hoặc `roothide`.
 - **TrollFools:** `TrollFools.zip`, tiêm vào Facebook có sẵn trên máy.
-- **Tiêm bằng app ký:** `FacebookPV.dylib`, thêm `FBPNotifyBridge.dylib` để có thông báo.
+- **Tiêm bằng app ký:** `FacebookPV.dylib`, thêm `FBPNotifyBridge.dylib` vào tiện ích thông báo và `FBPShareBridge.dylib` vào tiện ích chia sẻ (ShareExtension).
 - **Cài ngoài (sideload):** tự dựng IPA từ bản Facebook của bạn, xem mục [Build](#build). Repo không phát hành tệp IPA.
 
-## Mới nhất: 1.2.69
+## Mới nhất: 1.2.70
 
+- **Mang các sửa lỗi của Facebook Plus 1.1.5 sang:** app treo logo hoặc văng ngay lúc mở, bảng tin trống, tên người đăng Reels bị tụt, OLED nửa đen nửa trắng.
+- **Chia sẻ ảnh vào Facebook từ app khác** không còn tự đóng trên bản ký lại.
+- **Chặn thêm quảng cáo:** bình luận giả mở Messenger, thanh Messenger dưới ảnh của Trang, quảng cáo Marketplace tải sẵn.
+- **Hết nháy trắng đen** khi để nền trắng mà bật "Nền đen tuyền".
+- **Tắt hoặc giảm hiệu ứng khi thả cảm xúc** ở Tiện ích.
 - **13 biểu tượng app mới,** có hai biểu tượng Tết Đinh Mùi.
 - **Đào mai rơi** dịp Tết dương và Tết âm, hoặc quanh năm nếu bạn chọn. Bật riêng cánh đào, cánh mai hoặc trộn cả hai.
 - **Thêm 8 ngôn ngữ** cho cài đặt mod: Trung giản thể, Trung phồn thể, Nhật, Hàn, Indonesia, Pháp, Đức, Tây Ban Nha.

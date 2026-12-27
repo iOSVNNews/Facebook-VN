@@ -66,6 +66,7 @@ extern NSString *const FBPKeyPublicAlias;
 extern NSString *const FBPKeyNoSearchHistory;   // Searches are not added to the recent list
 extern NSString *const FBPKeyNoVisitHistory;    // Profiles, pages and groups opened from search are not added either
 extern NSString *const FBPKeyNoCommentEmojiBar; // Remove the quick reaction emoji bar above the comment composer
+extern NSString *const FBPKeyNoMessengerBar;    // Remove the "Opens in Messenger" bar under a Page's photo post
 extern NSString *const FBPKeyAllComments;       // Open a post's comments on All comments rather than Most relevant
 extern NSString *const FBPKeyBlockCalls;        // Facebook VN: calls ring in Messenger only, when it is installed
 extern NSString *const FBPKeyReelsAutoScroll;    // Facebook VN: auto-advance to the next reel
@@ -100,6 +101,7 @@ extern NSString *const FBPKeyDownloadQualityPicker;
 extern NSString *const FBPKeyReelsHideOverlay;  // Strip the Reels overlay (always on; no toggle)
 extern NSString *const FBPKeyBackgroundPlay;    // PiP + keep sound playing when Facebook is left
 extern NSString *const FBPKeyReelsPiPEnabled;   // Show the Reels picture-in-picture button
+extern NSString *const FBPKeyReelsHideSeekBar;  // Keep the Reels seek bar off the screen
 extern NSString *const FBPKeyReelsCinema;       // Full-screen Reels: hide the tab bar and fill the gap
 
 // Stories
@@ -127,7 +129,6 @@ extern NSString *const FBPKeyLinksInSafari;     // Open external links in the de
 
 // Diagnostics
 extern NSString *const FBPKeyLogsKeep;          // keep the diagnostic log across launches
-extern NSString *const FBPKeyOLEDGreyDiag;      // log OLED surfaces left grey (FBP_DIAG only)
 // Sideload compatibility
 /// Pins keychain calls to the probed access group. SecRebinds.xm cannot see
 /// this header and reads the raw @c "keychainRebind" key: keep the two in step.

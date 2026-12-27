@@ -36,16 +36,10 @@ static BOOL gOLEDEnabled = NO;
 /// black, off blacks the hairlines out too.
 static BOOL gOLEDDividers = YES;
 
-#if FBP_DIAG
-static void FBPGreyDiagSwitch(BOOL on);
-#endif
 
 static void FBPRefreshOLED(void) {
     gOLEDEnabled = FBPEnabled(FBPKeyOLED);
     gOLEDDividers = FBPEnabled(FBPKeyOLEDDividers);
-#if FBP_DIAG
-    FBPGreyDiagSwitch(FBPEnabled(FBPKeyOLEDGreyDiag));
-#endif
 }
 
 /// Facebook ships over six thousand names beginning FBP, views among them, so a
@@ -136,17 +130,59 @@ static BOOL FBPSystemIsDark(void) {
     return NO;
 }
 
-/// Is OLED engaged right now? One answer for the whole process, keyed on the
-/// system appearance rather than a view's trait: views detached from a window
+/// The appearance Facebook has settled on, which is not always the phone's.
+/// Its own Dark Mode setting pins the windows, so with the setting off on a
+/// dark phone the app draws light while iOS says dark. Keying OLED on iOS then
+/// paints the feed black under a light header and tab bar.
+///
+/// The key window's trait is the one answer that folds in whatever Facebook
+/// pinned. Still one answer for the whole process: views detached from a window
 /// keep their last traits and the hierarchy is not of one mind during a switch,
-/// so asking per view gives a screen part light and part black. Whether a
-/// particular surface is drawn light is a separate question, in FBPApplyView.
+/// so asking per view gives a screen part light and part black. iOS answers
+/// only before there is a window to ask.
+static BOOL FBPAskIfAppIsDark(void) {
+    if (@available(iOS 13.0, *)) {
+        UIUserInterfaceStyle style =
+            FBPAppKeyWindow().traitCollection.userInterfaceStyle;
+        if (style != UIUserInterfaceStyleUnspecified) {
+            return style == UIUserInterfaceStyleDark;
+        }
+    }
+    return FBPSystemIsDark();
+}
+
+/// NO in the background. iOS takes two pictures of an app it has just put away,
+/// one light and one dark, and tells it for a moment that the appearance has
+/// changed, twice. That is not a switch: taking it for one is what had a light
+/// app come back black and flicker.
+static BOOL FBPAppearanceCounts(void) {
+    return UIApplication.sharedApplication.applicationState !=
+           UIApplicationStateBackground;
+}
+
+/// Asked for every view laid out, so the answer is kept for a tenth of a second,
+/// and for as long as the app is in the background.
+static BOOL gFBPAppDark = NO, gFBPAppDarkKnown = NO;
+static CFTimeInterval gFBPAppDarkAt = 0;
+
+static BOOL FBPAppIsDark(void) {
+    if (!NSThread.isMainThread) return gFBPAppDarkKnown ? gFBPAppDark : FBPSystemIsDark();
+    CFTimeInterval now = CACurrentMediaTime();
+    if (gFBPAppDarkKnown && (now - gFBPAppDarkAt < 0.1 || !FBPAppearanceCounts())) {
+        return gFBPAppDark;
+    }
+    gFBPAppDark = FBPAskIfAppIsDark();
+    gFBPAppDarkAt = now;
+    gFBPAppDarkKnown = YES;
+    return gFBPAppDark;
+}
+
 static BOOL FBPOLEDActiveFor(__unused UIView *view) {
-    return gOLEDEnabled && FBPSystemIsDark();
+    return gOLEDEnabled && FBPAppIsDark();
 }
 
 static BOOL FBPOLEDActive(void) {
-    return gOLEDEnabled && FBPSystemIsDark();
+    return gOLEDEnabled && FBPAppIsDark();
 }
 
 /// Defined below, beside the relayout it drives.
@@ -790,145 +826,6 @@ static void FBPApplyHeaderTree(UIView *view, int depth, BOOL active) {
 
 static BOOL FBPCGIsPureBlack(CGColorRef cg);
 
-#pragma mark - Why-still-grey diagnostic
-
-#if FBP_DIAG
-// Main thread only: layoutSubviews and the settings notification.
-static BOOL gFBPGreyDiag = NO;
-static NSMutableSet<NSString *> *gFBPGreySeen;
-static NSUInteger gFBPGreyLines;
-static const NSUInteger kFBPGreyMaxLines = 80;
-static const CGFloat kFBPGreyMinW = 150, kFBPGreyMinH = 100;
-
-static void FBPGreyDiagSwitch(BOOL on) {
-    if (on == gFBPGreyDiag) return;
-    gFBPGreyDiag = on;
-    if (!on) {
-        FBPDiag(@"oledgrey", @"stop lines=%lu", (unsigned long)gFBPGreyLines);
-        gFBPGreySeen = nil;
-        return;
-    }
-    gFBPGreySeen = [NSMutableSet set];
-    gFBPGreyLines = 0;
-    FBPDiag(@"oledgrey",
-            @"start luma<%.2f chroma<%.2f alpha>=0.20 gate>=%.0fx%.0f cap=%lu",
-            kFBPBgMaxLuma, kFBPBgMaxChroma, kFBPGreyMinW, kFBPGreyMinH,
-            (unsigned long)kFBPGreyMaxLines);
-}
-
-static BOOL FBPGreySRGB(CGColorRef cg, CGFloat out[4]) {
-    if (!cg) return NO;
-    static CGColorSpaceRef srgb;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{ srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB); });
-    CGColorRef c = CGColorCreateCopyByMatchingToColorSpace(
-        srgb, kCGRenderingIntentDefault, cg, NULL);
-    if (!c) return NO;
-    BOOL ok = CGColorGetNumberOfComponents(c) == 4;
-    if (ok) memcpy(out, CGColorGetComponents(c), 4 * sizeof(CGFloat));
-    CGColorRelease(c);
-    return ok;
-}
-
-static NSString *FBPGreyText(CGColorRef cg) {
-    CGFloat c[4];
-    if (!cg) return @"nil";
-    if (!FBPGreySRGB(cg, c)) return @"?";
-    return [NSString stringWithFormat:@"%.3f,%.3f,%.3f,%.2f", c[0], c[1], c[2], c[3]];
-}
-
-/// Visible and not already black.
-static BOOL FBPGreyPaints(CGColorRef cg) {
-    CGFloat c[4];
-    return FBPGreySRGB(cg, c) && c[3] >= 0.2 && MAX(c[0], MAX(c[1], c[2])) >= 0.02;
-}
-
-/// Sublayers that paint on their own, not a subview's backing layer.
-static NSUInteger FBPGreyPaintingSublayers(CALayer *layer, NSUInteger *total) {
-    NSUInteger n = 0, seen = 0;
-    *total = layer.sublayers.count;
-    for (CALayer *sub in layer.sublayers) {
-        if (++seen > 16) break;
-        if ([sub.delegate isKindOfClass:UIView.class]) continue;
-        BOOL paints = FBPGreyPaints(sub.backgroundColor);
-        if (!paints && [sub isKindOfClass:CAShapeLayer.class]) {
-            paints = FBPGreyPaints(((CAShapeLayer *)sub).fillColor);
-        }
-        if (!paints && [sub isKindOfClass:CAGradientLayer.class]) {
-            paints = ((CAGradientLayer *)sub).colors.count > 0;
-        }
-        if (paints) n++;
-    }
-    return n;
-}
-
-static NSString *FBPGreyNearestVC(UIView *view) {
-    UIResponder *r = view;
-    for (int i = 0; r && i < 64; i++, r = r.nextResponder) {
-        if ([r isKindOfClass:UIViewController.class]) return NSStringFromClass(r.class);
-    }
-    return @"-";
-}
-
-/// One line per surface OLED looked at and left grey.
-static void FBPGreyReport(UIView *view, BOOL light) {
-    if (!gFBPGreySeen || gFBPGreyLines >= kFBPGreyMaxLines) return;
-    UIWindow *window = view.window;
-    CGRect box = view.bounds;
-    if (!window || box.size.width < kFBPGreyMinW || box.size.height < kFBPGreyMinH) return;
-
-    UIColor *bg = view.backgroundColor;
-    CGColorRef layerCG = view.layer.backgroundColor;
-    if (!light) {
-        BOOL wouldDarken = bg ? (!FBPIsOurPaint(bg) && FBPColorIsDark(FBPResolve(bg)))
-                              : FBPCGColorIsDark(layerCG);
-        if (wouldDarken) return;
-    }
-
-    UIColor *own = bg;
-    if (bg) {
-        @try {
-            own = [bg resolvedColorWithTraitCollection:view.traitCollection] ?: bg;
-        } @catch (__unused NSException *e) {}
-    }
-    NSString *liveText = FBPGreyText(own.CGColor);
-    BOOL ownPaints = FBPGreyPaints(own.CGColor);
-    NSUInteger subTotal = 0;
-    NSUInteger subPaint = FBPGreyPaintingSublayers(view.layer, &subTotal);
-    if (!ownPaints && !FBPGreyPaints(layerCG) && subPaint == 0) return;
-
-    NSString *cls = NSStringFromClass(view.class);
-    NSString *vc = FBPGreyNearestVC(view);
-    NSString *key = [NSString stringWithFormat:@"%@|%@", cls, vc];
-    if ([gFBPGreySeen containsObject:key]) return;
-    [gFBPGreySeen addObject:key];
-    gFBPGreyLines++;
-
-    UIColor *tested = bg ? FBPResolve(bg) : (layerCG ? [UIColor colorWithCGColor:layerCG] : nil);
-    NSString *darkText = FBPGreyText(tested.CGColor);
-    CGFloat r = 0, g = 0, b = 0, a = 0, luma = -1, chroma = -1;
-    if ([tested getRed:&r green:&g blue:&b alpha:&a]) {
-        luma = 0.299 * r + 0.587 * g + 0.114 * b;
-        chroma = MAX(r, MAX(g, b)) - MIN(r, MIN(g, b));
-    } else if ([tested getWhite:&r alpha:&a]) {
-        luma = r;
-        chroma = 0;
-    }
-
-    CGRect f = [view convertRect:box toView:window];
-    FBPDiag(@"oledgrey",
-            @"view why=%s cls=%@ vc=%@ frame=%.0f,%.0f,%.0f,%.0f src=%s "
-            @"bgLive=%@ bgDark=%@ layer=%@ luma=%.3f chroma=%.3f alpha=%.2f "
-            @"paintSub=%lu/%lu light=%d ovr=%ld ours=%d colorCls=%@ n=%lu",
-            light ? "light" : "notdark", cls, vc, f.origin.x, f.origin.y,
-            f.size.width, f.size.height, bg ? "view" : (layerCG ? "layer" : "none"),
-            liveText, darkText, FBPGreyText(layerCG), luma, chroma, a,
-            (unsigned long)subPaint, (unsigned long)subTotal, FBPViewIsLight(view),
-            (long)view.overrideUserInterfaceStyle, FBPIsOurPaint(bg),
-            bg ? NSStringFromClass(bg.class) : @"nil", (unsigned long)gFBPGreyLines);
-}
-#endif
-
 /// A hairline outline in near-white at a low alpha draws a grey rectangle on
 /// black. Nothing else in this file reads borderColor.
 static void FBPSaveBorder(CALayer *layer) {
@@ -1098,11 +995,9 @@ static BOOL FBPImageViewIsDarkCard(UIImageView *view) {
                                                  blue:b / 255.0 alpha:1.0];
                 dark = FBPColorIsDark(adds) && !FBPCGIsPureBlack(adds.CGColor);
             }
-#if FBP_DIAG
             FBPDiag(@"oled", @"card %@ in %@ caps=%.0f adds=%.0f,%.0f,%.0f a=%.0f -> %@",
                     NSStringFromCGSize(image.size), NSStringFromCGSize(view.bounds.size),
                     caps.left, r, g, b, a, dark ? @"BLACKENED" : @"left alone");
-#endif
         }
         CGColorSpaceRelease(space);
     }
@@ -1184,9 +1079,6 @@ static void FBPApplyView(UIView *view, BOOL active) {
             FBPApplySublayers(view.layer, NO);
             FBPClearTouched(view);
         }
-#if FBP_DIAG
-        if (gFBPGreyDiag) FBPGreyReport(view, YES);
-#endif
         return;
     }
 
@@ -1253,9 +1145,6 @@ static void FBPApplyView(UIView *view, BOOL active) {
     // Cards and fades that paint onto a sublayer rather than the view or its own
     // layer background. Cheap: most views have no sublayers.
     FBPApplySublayers(view.layer, YES);
-#if FBP_DIAG
-    if (gFBPGreyDiag) FBPGreyReport(view, NO);
-#endif
 }
 
 /// The value to hand the original -setBackgroundColor:. Inactive drops any
@@ -1533,49 +1422,6 @@ static void FBPNudgeOLEDRelayout(void) {
     }
 }
 
-/// Hands the app back to its own appearance so Facebook repaints. Restoring
-/// saved colours reaches only surfaces OLED recorded; pinning every Facebook
-/// window to the style the system moved to is a real UIKit trait change, so it
-/// propagates, re-resolves Facebook's dynamic colours and repaints over
-/// anything left behind. Released shortly after, so the window follows iOS.
-static void FBPAdoptAppearance(UIUserInterfaceStyle style) {
-    if (@available(iOS 13.0, *)) {
-        if (style == UIUserInterfaceStyleUnspecified) return;
-
-        NSMutableArray<UIWindow *> *pinned = [NSMutableArray array];
-        NSMutableArray<NSNumber *> *before = [NSMutableArray array];
-        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if (![scene isKindOfClass:UIWindowScene.class]) continue;
-            for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-                if (FBPClassIsOurs(window.class)) continue;
-                // What Facebook had, so it can be handed back. Clearing to
-                // Unspecified instead is what left the app following iOS and
-                // ignoring its own Dark Mode setting from v1.1.0 on.
-                [before addObject:@(window.overrideUserInterfaceStyle)];
-                window.overrideUserInterfaceStyle = style;
-                [window setNeedsLayout];
-                [pinned addObject:window];
-            }
-        }
-        if (!pinned.count) return;
-
-        FBPDiag(@"oled", @"handed %lu window(s) to the app's own %@ appearance",
-                (unsigned long)pinned.count, FBPStyleName(style));
-
-        // Long enough to repaint against the forced trait, short enough that
-        // Facebook's own Dark Mode setting is never visibly ignored.
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
-                       dispatch_get_main_queue(), ^{
-            [pinned enumerateObjectsUsingBlock:^(UIWindow *window, NSUInteger index,
-                                                 __unused BOOL *stop) {
-                window.overrideUserInterfaceStyle =
-                    (UIUserInterfaceStyle)before[index].integerValue;
-                [window setNeedsLayout];
-            }];
-        });
-    }
-}
-
 /// Brings every surface OLED touches into line with the current appearance.
 /// Idempotent. Two populations, because neither covers the other: the register
 /// holds every painted view, mounted or not, while the tree walk finds surfaces
@@ -1587,21 +1433,11 @@ static BOOL gFBPLastSweptActive = NO;
 static int gFBPSweepBudget = 0;
 
 static void FBPSweepAppearance(void) {
-    // The scene is the only honest answer: Facebook pins its windows' own
-    // style, so a window cannot be asked. One read per tick is what makes this
-    // reliable without a trait callback, which iOS 18 never sends.
-    if (@available(iOS 13.0, *)) {
-        UIUserInterfaceStyle style = FBPSystemStyleFromScenes();
-        if (style != UIUserInterfaceStyleUnspecified && style != gFBPSystemStyle) {
-            // The first read of a launch is a seed, not a change, and nothing
-            // needs repainting while the feature is off. Either way the app's
-            // windows are left exactly as Facebook set them.
-            BOOL moved = gFBPSystemStyle != UIUserInterfaceStyleUnspecified;
-            FBPUpdateSystemStyle(style);
-            FBPOLEDLogState("sweep-style-changed");
-            if (moved && gOLEDEnabled) FBPAdoptAppearance(style);
-        }
-    }
+    if (!FBPAppearanceCounts()) return;
+    // One read per tick is what makes this reliable without a trait callback,
+    // which iOS 18 never sends. Facebook's windows are only ever asked, never
+    // pinned: a pin once overlapped the next and left the app dark for good.
+    FBPUpdateSystemStyle(FBPSystemStyleFromScenes());
 
     BOOL active = FBPOLEDActive();
     if (active != gFBPLastSweptActive) {
@@ -1630,7 +1466,6 @@ static void FBPSweepAppearance(void) {
     }
     FBPNudgeOLEDRelayout();
 
-#if FBP_DIAG
     NSUInteger remaining;
     @synchronized (table) { remaining = table.count; }
     // After a switch to Light everything painted should have come back, so
@@ -1643,9 +1478,6 @@ static void FBPSweepAppearance(void) {
                 stats.visited, stats.deepest, stats.capped,
                 stats.restored, stats.stray);
     }
-#else
-    (void)listed;
-#endif
 }
 
 /// Runs the sweep on a slow repeat for the life of the process, because
@@ -1662,34 +1494,25 @@ static void FBPStartAppearanceSweep(void) {
     [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
 }
 
-/// Catches a Light to Dark switch from a window's layout pass, which is the
-/// trigger, with the scene as the source: a window lays out when the appearance
-/// changes even if its own style is pinned, so this needs no deprecated
-/// callback.
+/// Catches a switch from a window's layout pass: a window lays out when its
+/// appearance changes, so this needs no deprecated callback.
 static void FBPTrackWindowStyle(UIWindow *window) {
-    if (@available(iOS 13.0, *)) {
-        if (!window) return;
+    if (!window) return;
 
-        // Windows lay out constantly while scrolling, and the scene read below
-        // is not free. The sweep catches a switch within a tick regardless, so
-        // this path only has to be prompter than that, not run every pass.
-        static CFTimeInterval last = 0;
-        CFTimeInterval now = CACurrentMediaTime();
-        if (now - last < 0.25) return;
-        last = now;
+    // Windows lay out constantly while scrolling. The sweep catches a switch
+    // within a tick regardless, so this path only has to be prompter than that,
+    // not run every pass.
+    static CFTimeInterval last = 0;
+    CFTimeInterval now = CACurrentMediaTime();
+    if (now - last < 0.25) return;
+    last = now;
 
-        // Our own windows follow iOS directly, a different question.
-        if (FBPClassIsOurs(window.class)) return;
-        UIUserInterfaceStyle style = FBPSystemStyleFromScenes();
-        if (style == UIUserInterfaceStyleUnspecified || style == gFBPSystemStyle) return;
-
-        BOOL moved = gFBPSystemStyle != UIUserInterfaceStyleUnspecified;
-        FBPUpdateSystemStyle(style);
-        FBPOLEDLogState("window-style-changed");
-
-        FBPSweepAppearance();
-        if (moved && gOLEDEnabled) FBPAdoptAppearance(style);
-    }
+    // Our own windows follow iOS directly, a different question.
+    if (FBPClassIsOurs(window.class) || !FBPAppearanceCounts()) return;
+    gFBPAppDarkAt = 0;                       // asked anew below
+    if (FBPOLEDActive() == gFBPLastSweptActive) return;
+    FBPOLEDLogState("window-style-changed");
+    FBPSweepAppearance();
 }
 
 /// Re-applies after React Native has painted. Guarded, because the write goes
@@ -1774,21 +1597,11 @@ void FBPInitOLEDHooks(void) {
                          queue:NSOperationQueue.mainQueue
                     usingBlock:^(NSNotification *note) {
             // The appearance may have changed while backgrounded, and no trait
-            // change fires then.
-            if (@available(iOS 13.0, *)) {
-                // The scene only stands in when there is no Facebook window yet.
-                UIWindow *key = FBPAppKeyWindow();
-                UIUserInterfaceStyle style =
-                    key ? key.traitCollection.userInterfaceStyle
-                        : FBPSystemStyleFromScenes();
-                FBPUpdateSystemStyle(style);
-            }
-            for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-                if (![scene isKindOfClass:UIWindowScene.class]) continue;
-                for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-                    FBPTrackWindowStyle(window);
-                }
-            }
+            // change fires then. iOS is asked by its scenes: a window answers
+            // for Facebook's own setting.
+            FBPUpdateSystemStyle(FBPSystemStyleFromScenes());
+            gFBPAppDarkAt = 0;
+            FBPSweepAppearance();
             FBPOLEDLogState("became-active");
             FBPNudgeOLEDRelayout();
         }];

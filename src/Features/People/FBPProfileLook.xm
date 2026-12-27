@@ -17,8 +17,10 @@
 
 static char coveredKey;                          // on a text of Facebook's: the view of ours that stands over it
 static NSHashTable<UIView *> *covered;
+static char oursKey;                             // on what we drew: never taken for a text of Facebook's
 
 static NSAttributedString *wordsOf(UIView *v) {
+    if ([v isKindOfClass:UILabel.class]) return [((UILabel *)v).attributedText length] ? ((UILabel *)v).attributedText : nil;
     if (![v respondsToSelector:@selector(attributedString)]) return nil;
     id text = ((id (*)(id,SEL))objc_msgSend)(v,@selector(attributedString));
     return [text isKindOfClass:NSAttributedString.class] && [text length] ? text : nil;
@@ -38,12 +40,13 @@ static void uncover(UIView *v) {
 static void cover(UIView *v, UIView *ours, BOOL hide) {
     if (!covered) covered = [NSHashTable weakObjectsHashTable];
     objc_setAssociatedObject(v,&coveredKey,ours,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    objc_setAssociatedObject(ours,&oursKey,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     [covered addObject:v];
     if (hide) v.alpha = .011;                    // out of sight, and still there to be tapped
 }
 
 static void texts(UIView *v, int depth, int *left, NSMutableArray<UIView *> *out) {
-    if (--*left < 0 || depth > 40 || v.hidden) return;
+    if (--*left < 0 || depth > 40 || v.hidden || objc_getAssociatedObject(v,&oursKey)) return;
     if (wordsOf(v)) { [out addObject:v]; return; }
     for (UIView *sub in v.subviews) texts(sub,depth + 1,left,out);
 }
@@ -175,6 +178,35 @@ static void dressCounts(NSArray<UIView *> *all) {
 }
 static BOOL wanted(void) { return FBPEnabled(FBPKeyOwnSeal) || FBPEnabled(FBPKeyOwnColour) || [FBPPrefs.shared stringForKey:FBPKeyOwnFollowers].length; }
 
+// The name as Facebook has it for this page. The largest writing was taken for it: with the name small
+// or in the bar at the top, that was a friend's, and one's own stayed bare.
+static NSString *clean(NSString *s) {
+    return [[s stringByReplacingOccurrencesOfString:@"\u00A0" withString:@" "] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].precomposedStringWithCanonicalMapping;
+}
+static NSString *nameOf(UIViewController *vc) {
+    id at = vc;
+    @try {
+        for (NSString *step in @[@"profileFragment",@"asFBProfileNavBarFragment",@"name"]) {
+            SEL sel = NSSelectorFromString(step);
+            if (![at respondsToSelector:sel]) return nil;
+            at = ((id (*)(id,SEL))objc_msgSend)(at,sel);
+        }
+    } @catch (__unused NSException *e) { return nil; }
+    return [at isKindOfClass:NSString.class] && [at length] ? clean(at) : nil;
+}
+// The largest of the texts that say it: the name alone, or with a second name or a sign after it.
+static UIView *saying(NSString *name, NSArray<UIView *> *all, CGRect screen) {
+    UIView *found = nil; CGFloat largest = 13;
+    for (UIView *v in all) {
+        NSString *said = clean(wordsOf(v).string);
+        if (![said hasPrefix:name] || said.length > name.length + 40 || (said.length > name.length && [NSCharacterSet.letterCharacterSet characterIsMember:[said characterAtIndex:name.length]])) continue;
+        CGRect box = [v convertRect:v.bounds toView:nil];
+        CGFloat size = fontOf(wordsOf(v)).pointSize ?: .78 * box.size.height;
+        if (size > largest && box.size.height < 90 && CGRectIntersectsRect(box,screen)) { largest = size; found = v; }
+    }
+    return found;
+}
+
 static void dress(UIViewController *vc) {
     UIView *root = vc.viewIfLoaded;
     int left = 1600;
@@ -185,7 +217,21 @@ static void dress(UIViewController *vc) {
     NSString *known = objc_getAssociatedObject(vc,&lastNameKey);
     CGFloat largest = 19;
     CGRect screen = root.window.bounds;
-    for (UIView *v in all) {
+    NSString *real = nameOf(vc);
+    if (real) {
+        name = saying(real,all,screen);
+        if (!name) {                              // in the bar at the top, which is not part of the page
+            NSMutableArray<UIView *> *bar = [NSMutableArray array];
+            int more = 900;
+            UIView *top = vc.navigationController.view ?: root.window;
+            texts(top,0,&more,bar);
+            name = saying(real,bar,CGRectMake(0,0,screen.size.width,150));
+        }
+        if (name) known = wordsOf(name).string;
+        static BOOL told;
+        if (!told) { told = YES; FBPTraceLine(@"trang cá nhân: tên lấy từ dữ liệu, %@",name ? @"đã thấy trên trang" : @"chưa thấy trên trang"); }
+    }
+    else for (UIView *v in all) {
         // The name is the largest writing on the page, in the upper part of what scrolls.
         CGRect box = [v convertRect:v.bounds toView:nil];
         CGFloat size = fontOf(wordsOf(v)).pointSize ?: (box.size.height < 40 ? .78 * box.size.height : 0);

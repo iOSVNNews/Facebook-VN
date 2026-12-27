@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass 탭 바";
 "row.oleddividers.desc" = "OLED 모드에서 게시물 사이의 옅은 선을 유지합니다. 끄면 피드가 완전히 검게 됩니다.";
 "row.oleddividers.title" = "게시물 구분선 표시";
-"row.oledgreydiag.desc" = "OLED가 회색으로 남긴 큰 영역을 버그 신고용으로 기록합니다. 진단 빌드에서만 작동합니다.";
-"row.oledgreydiag.title" = "회색 영역 기록";
 "row.reset.title" = "모든 설정 초기화";
 "row.suspend.desc" = "Facebook을 강제 종료합니다. 변경 사항을 적용하려면 다시 염니다.";
 "row.suspend.title" = "앱 종료";
@@ -761,3 +759,13 @@
 "petals.mai" = "노란 매화 꽃잎";
 "footer.petals" = "둘 다 켜면 섞여서 날리고, 하나만 켜면 그 꽃잎만 날립니다. 둘 다 끄면 꽃잎이 없지만 크리스마스 눈은 내립니다.";
 "ownfollowers.example" = "120만";
+"row.facefx.title" = "공감 효과";
+"row.facesoft.title" = "은은한 효과";
+"row.facesoft.desc" = "아이콘이 더 적고 작고 흐리게 표시됩니다.";
+"footer.facefx" = "끄면 게시물이나 스토리에 공감해도 화면에 아무것도 날아다니지 않습니다.";
+"row.notifytest.title" = "테스트 알림 보내기";
+"row.notifytest.desc" = "앱 자체 알림 센터를 통해 보냅니다.";
+"row.nomessengerbar.title" = "Messenger 바 제거";
+"row.nomessengerbar.desc" = "페이지의 사진 게시물 아래에 표시되는 \"Messenger에서 열기\" 바를 숨깁니다.";
+"row.reelshideseekbar.title" = "탐색 바 숨기기";
+"row.reelshideseekbar.desc" = "릴스의 재생 진행 바를 화면에서 치우고, 그것을 다시 불러오는 띄도 함께 숨깁니다.";

@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Bilah Tab Liquid Glass";
 "row.oleddividers.desc" = "Mempertahankan garis tipis antar postingan di mode OLED. Matikan untuk feed sepenuhnya hitam.";
 "row.oleddividers.title" = "Tampilkan Pembatas Postingan";
-"row.oledgreydiag.desc" = "Mencatat permukaan besar yang dibiarkan kelabu oleh OLED, untuk laporan bug. Hanya pada build diagnostik.";
-"row.oledgreydiag.title" = "Catat Permukaan Kelabu";
 "row.reset.title" = "Setel Ulang Semua Pengaturan";
 "row.suspend.desc" = "Menutup paksa Facebook; buka lagi untuk menerapkan perubahan.";
 "row.suspend.title" = "Tutup Paksa Aplikasi";
@@ -761,3 +759,13 @@
 "petals.mai" = "Kelopak aprikot";
 "footer.petals" = "Keduanya aktif: jatuh bercampur. Satu aktif: hanya jenis itu. Keduanya mati: tanpa kelopak, salju Natal tetap turun.";
 "ownfollowers.example" = "1,2 jt";
+"row.facefx.title" = "Efek saat memberi reaksi";
+"row.facesoft.title" = "Efek ringan";
+"row.facesoft.desc" = "Ikon lebih sedikit, lebih kecil, dan lebih samar.";
+"footer.facefx" = "Mati: tidak ada yang terbang di layar saat Anda memberi reaksi pada postingan atau cerita.";
+"row.notifytest.title" = "Kirim notifikasi uji";
+"row.notifytest.desc" = "Dikirim lewat pusat notifikasi aplikasi.";
+"row.nomessengerbar.title" = "Hapus Bilah Messenger";
+"row.nomessengerbar.desc" = "Menyembunyikan bilah \"Terbuka di Messenger\" di bawah postingan foto dari Halaman.";
+"row.reelshideseekbar.title" = "Sembunyikan Bilah Geser";
+"row.reelshideseekbar.desc" = "Menjaga bilah progres Reels tetap di luar layar, berikut bidang yang memunculkannya kembali.";

@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Barra de pestañas Liquid Glass";
 "row.oleddividers.desc" = "Mantiene las líneas tenues entre publicaciones en modo OLED. Desactívalo para un feed totalmente negro.";
 "row.oleddividers.title" = "Mostrar separadores de publicaciones";
-"row.oledgreydiag.desc" = "Registra las superficies grandes que OLED dejó en gris, para informes de errores. Solo en compilaciones de diagnóstico.";
-"row.oledgreydiag.title" = "Registrar superficies grises";
 "row.reset.title" = "Restablecer todos los ajustes";
 "row.suspend.desc" = "Fuerza el cierre de Facebook; vuelve a abrirlo para aplicar los cambios.";
 "row.suspend.title" = "Cerrar la app";
@@ -761,3 +759,13 @@
 "petals.mai" = "Pétalos de albaricoquero";
 "footer.petals" = "Con ambos activados caen mezclados; con uno solo, cae ese tipo. Con ambos desactivados no hay pétalos, pero la nieve de Navidad sigue.";
 "ownfollowers.example" = "1,2 M";
+"row.facefx.title" = "Efectos al reaccionar";
+"row.facesoft.title" = "Efectos suaves";
+"row.facesoft.desc" = "Menos iconos, más pequeños y tenues.";
+"footer.facefx" = "Desactivado: nada vuela por la pantalla al reaccionar a una publicación o historia.";
+"row.notifytest.title" = "Enviar notificación de prueba";
+"row.notifytest.desc" = "Se envía por el centro de notificaciones de la app.";
+"row.nomessengerbar.title" = "Eliminar barra de Messenger";
+"row.nomessengerbar.desc" = "Oculta la barra «Se abre en Messenger» bajo las publicaciones con fotos de las páginas.";
+"row.reelshideseekbar.title" = "Ocultar la barra de progreso";
+"row.reelshideseekbar.desc" = "Mantiene fuera de la pantalla la barra de progreso de Reels y la franja que la hace volver.";

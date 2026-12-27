@@ -69,6 +69,7 @@ static NSString *const kSuiteName = @"com.iosvn.facebookpv.prefs";
         FBPKeyNoSearchHistory  : @NO,
         FBPKeyNoVisitHistory   : @NO,
         FBPKeyNoCommentEmojiBar : @YES,
+        FBPKeyNoMessengerBar   : @YES,
         FBPKeyAllComments      : @YES,
         FBPKeyReelsAutoScroll    : @YES,
         FBPKeyBlockCalls         : @YES,  // only with Messenger installed, see FBPCallBlocker
@@ -87,6 +88,7 @@ static NSString *const kSuiteName = @"com.iosvn.facebookpv.prefs";
         FBPKeyReelsHideOverlay : @YES,
         FBPKeyReelsPiPEnabled  : @NO,
         FBPKeyBackgroundPlay   : @NO,
+        FBPKeyReelsHideSeekBar : @NO,    // Facebook VN: the bar is asked for more often than it is in the way
         FBPKeyReelsCinema      : @NO,
         FBPKeyAnonymousStories : @YES,
         FBPKeyNoAutoNext       : @NO,    // Facebook VN: stories advance on their own, as in the app
@@ -101,6 +103,7 @@ static NSString *const kSuiteName = @"com.iosvn.facebookpv.prefs";
         FBPKeyDeepLog          : @YES,
         FBPFacesSet            : @"1",
         FBPFacesSuper          : @YES,
+        FBPFacesSoft           : @NO,
         FBPTitleShine          : @YES,
         FBPKeyLight            : @"auto",
         FBPKeySeason           : @"auto",
@@ -129,13 +132,12 @@ static NSString *const kSuiteName = @"com.iosvn.facebookpv.prefs";
         // The diagnostic log is kept across launches by default; everything the
         // tweak does is captured into it, so there are no per-feature log toggles.
         FBPKeyLogsKeep         : @YES,
-        FBPKeyOLEDGreyDiag     : @NO,
         FBPKeyKeychainRebind   : @YES,
         FBPKeyNotifClientSync  : @YES,
         FBPKeyNotifFlatList    : @YES,
         FBPKeyNotifNewestFirst : @YES,
-        FBPKeyLogFeedUnits     : @YES,
-        FBPKeyLogKeychain      : @YES,
+        FBPKeyLogFeedUnits     : @NO,
+        FBPKeyLogKeychain      : @NO,     // a line for every keychain call, now that every build can write them
         // The Facebook VN repo is private: the public releases API cannot see
         // it, so the launch check stays off unless switched on.
         FBPKeyNotifyUpdates    : @NO,

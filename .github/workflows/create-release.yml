@@ -78,9 +78,14 @@ jobs:
       - name: Build the tweak package (.deb)
         run: python3 build.py --no-ipa
 
-      - name: Build the notification-bridge dylib (best effort)
-        continue-on-error: true
-        run: make -C FBPNotifyBridge/src FINALPACKAGE=1
+      # One shim for each app extension: FBPNotifyBridge for the notification
+      # service, FBPShareBridge for the share sheet. Each on its own, so that one
+      # which fails does not cost the release the other.
+      - name: Build the extension bridges (best effort)
+        run: |
+          for bridge in FBPNotifyBridge FBPShareBridge; do
+            make -C "$bridge/src" FINALPACKAGE=1 || echo "::warning::$bridge did not build."
+          done
 
       - name: Collect release assets
         id: assets
@@ -97,12 +102,17 @@ jobs:
           done
           cp "packages/$name-TrollFools.zip" dist/
           unzip -q -j "packages/$name-TrollFools.zip" FacebookPV.dylib -d dist/
-          # The notification-service bridge dylib, when it built.
-          if [ -f FBPNotifyBridge/src/.theos/obj/FBPNotifyBridge.dylib ]; then
-            cp FBPNotifyBridge/src/.theos/obj/FBPNotifyBridge.dylib dist/FBPNotifyBridge.dylib
-          elif [ -f packages/FBPNotifyBridge.dylib ]; then
-            cp packages/FBPNotifyBridge.dylib dist/FBPNotifyBridge.dylib
-          fi
+          # The extension bridges, under their own names: each extension loads
+          # its own by that name.
+          for bridge in FBPNotifyBridge FBPShareBridge; do
+            if [ -f "$bridge/src/.theos/obj/$bridge.dylib" ]; then
+              cp "$bridge/src/.theos/obj/$bridge.dylib" dist/
+            elif [ -f "packages/$bridge.dylib" ]; then
+              cp "packages/$bridge.dylib" dist/
+            else
+              echo "::warning::$bridge.dylib is not there, the release goes without it."
+            fi
+          done
           (cd dist && sha256sum * > SHA256SUMS.txt)
           echo "Assets to attach:"
           ls -la dist/

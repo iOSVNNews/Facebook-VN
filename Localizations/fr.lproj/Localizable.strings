@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Barre d'onglets Liquid Glass";
 "row.oleddividers.desc" = "Garde les fines lignes entre les publications en mode OLED. Désactivez pour un fil entièrement noir.";
 "row.oleddividers.title" = "Afficher les séparateurs de publications";
-"row.oledgreydiag.desc" = "Journalise les grandes surfaces laissées en gris par OLED, pour les rapports de bug. Uniquement dans les versions de diagnostic.";
-"row.oledgreydiag.title" = "Journaliser les surfaces grises";
 "row.reset.title" = "Réinitialiser tous les réglages";
 "row.suspend.desc" = "Force la fermeture de Facebook ; rouvre-le pour appliquer les changements.";
 "row.suspend.title" = "Fermer l’app";
@@ -761,3 +759,13 @@
 "petals.mai" = "Pétales d’abricotier";
 "footer.petals" = "Les deux activés : ils tombent mélangés. Un seul : uniquement celui-là. Aucun : pas de pétales, la neige de Noël tombe toujours.";
 "ownfollowers.example" = "1,2 M";
+"row.facefx.title" = "Effets des réactions";
+"row.facesoft.title" = "Effets légers";
+"row.facesoft.desc" = "Moins d’icônes, plus petites et plus discrètes.";
+"footer.facefx" = "Désactivé : rien ne vole à l’écran quand vous réagissez à une publication ou une story.";
+"row.notifytest.title" = "Envoyer une notification test";
+"row.notifytest.desc" = "Envoyée par le centre de notifications de l’app.";
+"row.nomessengerbar.title" = "Supprimer la barre Messenger";
+"row.nomessengerbar.desc" = "Masque la barre « S’ouvre dans Messenger » sous les publications photo des Pages.";
+"row.reelshideseekbar.title" = "Masquer la barre de progression";
+"row.reelshideseekbar.desc" = "Garde la barre de progression des Reels hors de l'écran, ainsi que la bande qui la fait revenir.";

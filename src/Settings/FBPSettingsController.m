@@ -118,9 +118,7 @@ static NSString *const kActionCheckUpdate = @"checkUpdate";
 static NSString *const kActionDownloads   = @"downloads";
 static NSString *const kActionLogExport  = @"logExport";
 static NSString *const kActionNotifyExport = @"notifyExport";
-#if FBP_DIAG
 static NSString *const kActionNotifyTest   = @"notifyTest";
-#endif
 static NSString *const kActionLogClear   = @"logClear";
 
 static NSString *const kCellIdentifier = @"fbp.settings.row";
@@ -385,7 +383,6 @@ void FBPSettingsWarm(void) {
     // asks for a height, and the labels fill it.
     [super layoutSubviews];
 
-#if FBP_DIAG
     // The card is the cell's own background, so both gaps are measured against
     // the cell. The accessory's own subview is reported too: a switch can draw
     // itself wider than the box it was given.
@@ -412,7 +409,6 @@ void FBPSettingsWarm(void) {
                 self.bounds.size.width - CGRectGetMaxX(acc),
                 inner ? self.bounds.size.width - CGRectGetMaxX(innerRect) : -1.0);
     }
-#endif
 }
 
 - (void)prepareForReuse {
@@ -982,13 +978,11 @@ static NSArray *FBPNotifyDiagnosticSections(void) {
     NSMutableArray *actions = [NSMutableArray arrayWithObject:
         FBPActionRow(kActionNotifyExport, FBPL(@"row.notifyexport.title"),
                      FBPL(@"row.notifyexport.desc"), @"square.and.arrow.up", NO)];
-#if FBP_DIAG
     // Deliberately not localized: a diagnostic build is ours, and a string
     // nobody outside this room reads does not belong in seventeen catalogs.
-    [actions addObject:FBPActionRow(kActionNotifyTest, @"Send Test Notification",
-                                    @"Posts one through the app's own notification centre.",
+    [actions addObject:FBPActionRow(kActionNotifyTest, FBPL(@"row.notifytest.title"),
+                                    FBPL(@"row.notifytest.desc"),
                                     @"bell.badge.fill", NO)];
-#endif
     return @[
         FBPSection(nil, rows),
         FBPSection(footer, actions),
@@ -1099,6 +1093,7 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                 FBPSwitchRow(FBPKeyNoSurveys, FBPL(@"row.nosurveys.title"), FBPL(@"row.nosurveys.desc"), @"questionmark.bubble.fill"),
                 FBPSwitchRow(FBPKeyNoCommentProductBanner, FBPL(@"row.nocommentbanner.title"), FBPL(@"row.nocommentbanner.desc"), @"cart.badge.minus"),
                 FBPSwitchRow(FBPKeyNoCommentEmojiBar, FBPL(@"row.nocommentemojibar.title"), FBPL(@"row.nocommentemojibar.desc"), @"face.smiling"),
+                FBPSwitchRow(FBPKeyNoMessengerBar, FBPL(@"row.nomessengerbar.title"), FBPL(@"row.nomessengerbar.desc"), @"message.badge.filled.fill"),
                 FBPSwitchRow(FBPKeyPublicAlias, FBPL(@"row.publicalias.title"), FBPL(@"row.publicalias.desc"), @"theatermasks.fill"),
                 FBPSwitchRow(FBPKeyAllComments, FBPL(@"row.allcomments.title"), FBPL(@"row.allcomments.desc"), @"text.bubble.fill"),
             ]),
@@ -1118,6 +1113,7 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                 FBPSwitchRow(FBPKeyBackgroundPlay, FBPL(@"row.bgplay.title"), FBPL(@"row.bgplay.desc"), @"pip.fill"),
                 FBPSwitchRow(FBPKeyReelsPiPEnabled, FBPL(@"row.reelspip.title"), FBPL(@"row.reelspip.desc"), @"pip.enter"),
                 FBPSwitchRow(FBPKeyReelsCinema, FBPL(@"row.reelscinema.title"), FBPL(@"row.reelscinema.desc"), @"arrow.up.left.and.arrow.down.right"),
+                FBPSwitchRow(FBPKeyReelsHideSeekBar, FBPL(@"row.reelshideseekbar.title"), FBPL(@"row.reelshideseekbar.desc"), @"slider.horizontal.below.rectangle"),
             ]),
         ]},
         @{ kRowTitle : FBPL(@"cat.confirm.title"), kRowDesc : FBPL(@"cat.confirm.summary"),
@@ -1172,6 +1168,10 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
             FBPSection(nil, @[
                 FBPChoiceRow(kActionLight, @"light", @"leaf.fill"),
                 FBPChoiceRow(kActionSeason, @"season", @"snowflake"),
+            ]),
+            FBPSection(FBPL(@"footer.facefx"), @[
+                FBPSwitchRow(FBPFacesSuper, FBPL(@"row.facefx.title"), nil, @"hands.clap.fill"),
+                FBPSwitchRow(FBPFacesSoft, FBPL(@"row.facesoft.title"), FBPL(@"row.facesoft.desc"), @"sun.min.fill"),
             ]),
             FBPSection(FBPL(@"footer.petals"), @[
                 FBPSwitchRow(FBPKeyPetalsDao, FBPL(@"petals.dao"), nil, @"camera.macro"),
@@ -1287,14 +1287,10 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                 FBPActionRow(kActionHealth, FBPL(@"row.health.title"), FBPL(@"row.health.desc"), @"stethoscope", NO),
                 FBPSwitchRow(FBPKeyLogsKeep, FBPL(@"row.logskeep.title"),
                              FBPL(@"row.logskeep.desc"), @"tray.full.fill"),
-#if FBP_DIAG
-                FBPSwitchRow(FBPKeyOLEDGreyDiag, FBPL(@"row.oledgreydiag.title"),
-                             FBPL(@"row.oledgreydiag.desc"), @"eyedropper.halffull"),
                 FBPSwitchRow(FBPKeyLogFeedUnits, FBPL(@"row.logfeedunits.title"),
                              FBPL(@"row.logfeedunits.desc"), @"list.bullet.indent"),
                 FBPSwitchRow(FBPKeyLogKeychain, FBPL(@"row.logkeychain.title"),
                              FBPL(@"row.logkeychain.desc"), @"key.fill"),
-#endif
             ]),
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyDeepLog, FBPL(@"row.deeplog.title"), FBPL(@"row.deeplog.desc"), @"waveform.path.ecg"),
@@ -1374,6 +1370,7 @@ static NSDictionary<NSString *, NSString *> *FBPHealthMarks(void) {
         FBPKeyNoAutoNext:@"story.FBSnacksBucketViewController.mediaViewDidPlayToEnd", FBPKeyNotifFlatList:@"notif.list.unfolded", FBPKeyNotifNewestFirst:@"notif.list.sorted",
         FBPKeyBlockCalls:@"calls.", FBPKeyOwnSeal:@"profile.own.nameDressed", FBPKeyOwnColour:@"profile.own.nameDressed", FBPKeyKeepFeedPosition:@"feed.FBFeedRestoreManager.",
         FBPKeyNoAutoRefresh:@"feed.FBFeedHeadLoadDecisionManager.", FBPKeyFeedLike:@"confirm.",
+        FBPKeyNoMessengerBar:@"feed.messengerBar.", FBPKeyReelsHideSeekBar:@"reels.seekBar.",
     }; });
     return marks;
 }
@@ -1612,12 +1609,10 @@ static NSString *FBPHealthSaid(NSString *note) {
         [self exportLogs];
     } else if ([action isEqualToString:kActionNotifyExport]) {
         [self exportNotificationReport];
-#if FBP_DIAG
     } else if ([action isEqualToString:kActionNotifyTest]) {
         [FBPNotifyDiagnostics sendTestNotification:^(NSString *message, BOOL ok) {
             [FBPToastManager.shared showMessage:message success:ok];
         }];
-#endif
     } else if ([action isEqualToString:kActionLogClear]) {
         FBPLogClear();
         // Rebuild the page so the "Recorded Lines" row drops to 0 at once, instead

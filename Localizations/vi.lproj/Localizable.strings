@@ -336,8 +336,6 @@
 "row.oled.title" = "Nền đen tuyền";
 "row.oleddividers.desc" = "Tắt để bảng tin đen liền một khối.";
 "row.oleddividers.title" = "Giữ vạch ngăn bài viết";
-"row.oledgreydiag.desc" = "Ghi lại chỗ nền đen tuyền chưa phủ tới để báo lỗi.";
-"row.oledgreydiag.title" = "Ghi vùng còn màu xám";
 "row.reelscinema.desc" = "Giấu thanh tab khi xem Reels, video phóng to lấp chỗ trống.";
 "row.reelscinema.title" = "Reels tràn màn hình";
 "row.reelspip.desc" = "Thêm nút thu nhỏ Reels thành cửa sổ nổi.";
@@ -727,3 +725,13 @@
 "petals.mai" = "Cánh mai";
 "footer.petals" = "Bật cả hai thì hoa trộn lẫn, bật một cái thì chỉ rơi loại đó. Tắt cả hai thì không có hoa, tuyết Noel vẫn rơi.";
 "ownfollowers.example" = "1,2 triệu";
+"row.facefx.title" = "Hiệu ứng khi thả cảm xúc";
+"row.facesoft.title" = "Hiệu ứng nhẹ";
+"row.facesoft.desc" = "Ít icon hơn, nhỏ và mờ hơn, không phủ cả màn hình.";
+"footer.facefx" = "Tắt thì thả tim ở bài viết hoặc tin sẽ không có gì bay ra màn hình.";
+"row.notifytest.title" = "Gửi thử một thông báo";
+"row.notifytest.desc" = "Gửi qua trung tâm thông báo của chính app.";
+"row.nomessengerbar.title" = "Bỏ thanh Messenger dưới ảnh";
+"row.nomessengerbar.desc" = "Ẩn thanh \"Mở trong Messenger\" dưới bài có ảnh của Trang.";
+"row.reelshideseekbar.title" = "Ẩn thanh tua Reels";
+"row.reelshideseekbar.desc" = "Không hiện thanh tiến trình, chạm vào cũng không bật lại.";

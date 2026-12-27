@@ -9,6 +9,7 @@ packages/
 # FBPNotifyBridge/src does (it shares src/PluginsInject/ and src/Core/fishhook/
 # with the root tweak). These are build droppings, not source.
 FBPNotifyBridge/src/src/
+FBPShareBridge/src/src/
 
 # Written by scripts/embed_resources.py on every make (the strings and colour
 # marks the dylib carries); Localizations/ and resources/bundle/ are the source.

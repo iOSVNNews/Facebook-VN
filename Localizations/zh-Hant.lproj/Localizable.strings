@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass 標籤列";
 "row.oleddividers.desc" = "在 OLED 模式下保留貼文之間的淺色分隔線。關閉則整個動態消息全黑。";
 "row.oleddividers.title" = "顯示貼文分隔線";
-"row.oledgreydiag.desc" = "記錄 OLED 未變黑的大塊灰色區域，供提交錯誤報告使用。僅限診斷版本。";
-"row.oledgreydiag.title" = "記錄灰色區域";
 "row.reset.title" = "重設所有設定";
 "row.suspend.desc" = "強制關閉 Facebook；重新開啟以套用變更。";
 "row.suspend.title" = "關閉 App";
@@ -761,3 +759,13 @@
 "petals.mai" = "黃梅花瓣";
 "footer.petals" = "兩個都開則混合飄落，只開一個則只飄那一種。都關則沒有花瓣，聖誕雪花仍會飄落。";
 "ownfollowers.example" = "120萬";
+"row.facefx.title" = "按心情時的特效";
+"row.facesoft.title" = "柔和特效";
+"row.facesoft.desc" = "圖示更少、更小、更淡。";
+"footer.facefx" = "關閉後，對貼文或限時動態按心情時畫面上不會有任何飛出的圖示。";
+"row.notifytest.title" = "傳送測試通知";
+"row.notifytest.desc" = "透過 App 自己的通知中心傳送。";
+"row.nomessengerbar.title" = "移除 Messenger 列";
+"row.nomessengerbar.desc" = "隱藏粉絲專頁相片貼文下方的「在 Messenger 中開啟」列。";
+"row.reelshideseekbar.title" = "隱藏進度條";
+"row.reelshideseekbar.desc" = "讓 Reels 的進度條不再出現，連同讓它回來的觸控條一起隱藏。";

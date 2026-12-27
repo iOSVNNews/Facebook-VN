@@ -67,8 +67,7 @@
 
 @implementation NSUserDefaults (FBPNotifyBridge)
 
-// Mirrors -[NSUserDefaults _initWithSuiteName:container:] in SideloadFix.xm;
-// after the exchange this selector *is* the original, so it is the %orig.
+// Mirrors SideloadFix.xm; after the exchange this selector IS the original.
 - (instancetype)initFBPWithSuiteName:(NSString *)suiteName container:(NSURL *)container {
 	PILog(@"hooking NSUserDefaults init...");
 
@@ -190,9 +189,10 @@ static BOOL gFBPPostedOwnNotification = NO;
 
 #pragma mark - Diagnostics: what the extension was handed, and what it produced
 
-// FBP_DIAG only. Never compiled into a shipped build: it logs push payloads.
-#if FBP_DIAG
-
+// In EVERY build: without a Mac on the cable these lines are the only account
+// of what this process was handed and what it gave back. They say how long the
+// words were and name payload KEYS: the log is sent to iOSVN with a report, and
+// what people write to each other has no place in it.
 @interface FBPDiagNotificationService: NSObject
 - (void)fbp_didReceiveNotificationRequest:(id)request withContentHandler:(void (^)(id))contentHandler;
 - (void)fbp_serviceExtensionTimeWillExpire;
@@ -208,8 +208,8 @@ static BOOL gFBPPostedOwnNotification = NO;
 	// The identifier ties this line to SpringBoard's own delivery line.
 	NSString *incomingTitle = [content valueForKey:@"title"] ?: @"";
 	NSString *incomingBody  = [content valueForKey:@"body"] ?: @"";
-	FBPDiagLog(@"NSE RAN for request %@ — incoming title '%@' body '%@'",
-	           identifier, incomingTitle, incomingBody);
+	FBPDiagLog(@"NSE RAN for request %@ — incoming title %lu body %lu",
+	           identifier, (unsigned long)incomingTitle.length, (unsigned long)incomingBody.length);
 	FBPDiagLog(@"NSE payload keys: %@",
 	           [[userInfo.allKeys sortedArrayUsingSelector:@selector(compare:)]
 	               componentsJoinedByString:@","] ?: @"(none)");
@@ -223,10 +223,10 @@ static BOOL gFBPPostedOwnNotification = NO;
 		// An unchanged body means the extension ran and lost: a session problem.
 		BOOL changed = ![finalBody isEqualToString:incomingBody] ||
 		               ![finalTitle isEqualToString:incomingTitle];
-		FBPDiagLog(@"NSE RESULT for %@ after %.2fs: %@ — title '%@' body '%@'",
+		FBPDiagLog(@"NSE RESULT for %@ after %.2fs: %@ — title %lu body %lu",
 		           identifier, -start.timeIntervalSinceNow,
 		           changed ? @"CONTENT REPLACED" : @"UNCHANGED (expansion failed)",
-		           finalTitle, finalBody);
+		           (unsigned long)finalTitle.length, (unsigned long)finalBody.length);
 		if (contentHandler) contentHandler(finalContent);
 	}];
 }
@@ -240,8 +240,6 @@ static BOOL gFBPPostedOwnNotification = NO;
 }
 
 @end
-
-#endif
 
 #pragma mark - Install
 
@@ -272,8 +270,8 @@ __attribute__((constructor)) static void FBPNotifyBridgeInit() {
 			return;
 		}
 
-		// Only here: in the main app FacebookPV.dylib installs all of this.
-		if (!fbpIsNotificationServiceProcess()) {
+		// The notification service alone: no other appex wants a push hook.
+		if (!fbpIsExtensionPoint(@"com.apple.usernotifications.service")) {
 			return;
 		}
 
@@ -286,9 +284,8 @@ __attribute__((constructor)) static void FBPNotifyBridgeInit() {
 						@selector(_initWithSuiteName:container:),
 						@selector(initFBPWithSuiteName:container:));
 
-		// Read from the extension's own Info.plist rather than written in: a
-		// Facebook update is free to rename the class, and the fallback is
-		// only there for a build whose plist cannot be read.
+		// From the extension's own Info.plist, since a Facebook update is free
+		// to rename the class; the fallback is for an unreadable plist.
 		NSDictionary *extension = NSBundle.mainBundle.infoDictionary[@"NSExtension"];
 		NSString *principal = [extension isKindOfClass:NSDictionary.class]
 		                          ? extension[@"NSExtensionPrincipalClass"]
@@ -321,8 +318,6 @@ __attribute__((constructor)) static void FBPNotifyBridgeInit() {
 			}
 		}
 
-#if FBP_DIAG
-
 		// Grafted on first: fbpExchange needs both methods on the same class.
 		if (service) {
 			SEL replacements[2] = {
@@ -342,7 +337,6 @@ __attribute__((constructor)) static void FBPNotifyBridgeInit() {
 				fbpExchange(service, originals[i], replacements[i]);
 			}
 		}
-#endif
 
 		PILog(@"notify bridge loaded into %@ (container=%d, suite=%d)",
 			  NSBundle.mainBundle.bundleIdentifier, container, suite);

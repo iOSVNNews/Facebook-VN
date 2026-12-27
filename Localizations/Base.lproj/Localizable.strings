@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass Tab Bar";
 "row.oleddividers.desc" = "Keeps the faint lines between posts in OLED mode. Turn off for a fully black feed.";
 "row.oleddividers.title" = "Show Post Dividers";
-"row.oledgreydiag.desc" = "Logs large surfaces OLED left grey, for bug reports. Diagnostic builds only.";
-"row.oledgreydiag.title" = "Log Grey Surfaces";
 "row.reset.title" = "Reset All Settings";
 "row.suspend.desc" = "Force-close Facebook; reopen it to apply changes.";
 "row.suspend.title" = "Suspend App";
@@ -761,3 +759,13 @@
 "petals.mai" = "Apricot petals";
 "footer.petals" = "Both on: they fall mixed. One on: only that kind. Both off: no petals, Christmas snow still falls.";
 "ownfollowers.example" = "1.2M";
+"row.facefx.title" = "Reaction effects";
+"row.facesoft.title" = "Gentle effects";
+"row.facesoft.desc" = "Fewer, smaller and fainter icons.";
+"footer.facefx" = "Off: nothing flies over the screen when you react to a post or a story.";
+"row.notifytest.title" = "Send a test notification";
+"row.notifytest.desc" = "Posts one through the app's own notification centre.";
+"row.nomessengerbar.title" = "Remove Messenger Bar";
+"row.nomessengerbar.desc" = "Hides the \"Opens in Messenger\" bar under photo posts from Pages.";
+"row.reelshideseekbar.title" = "Hide Seek Bar";
+"row.reelshideseekbar.desc" = "Keeps the Reels progress bar off the screen, along with the strip that brings it back.";

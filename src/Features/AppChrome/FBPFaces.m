@@ -723,13 +723,16 @@ static NSValue *at(CGFloat x, CGFloat y) { return [NSValue valueWithCGPoint:CGPo
 // wonder comes at the eye, tears rain, anger bursts, and an embrace floats up among hearts.
 static void greatFace(UIWindow *window, CGPoint from, NSString *name, BOOL little) {
     if (!window || flying > 4) return;
+    BOOL soft = FBPEnabled(FBPFacesSoft);
+    if (soft) little = YES;
     BOOL calm = still();
     CGSize screen = window.bounds.size;
     CGFloat wide = screen.width, tall = screen.height;
     NSString *set = [name componentsSeparatedByString:@"_"].firstObject, *face = [name componentsSeparatedByString:@"_"].lastObject;
     enum { Love, Like, Haha, Wow, Sad, Angry, Care } kind = [face isEqual:@"like"] ? Like : [face isEqual:@"haha"] ? Haha : [face isEqual:@"wow"] ? Wow : [face isEqual:@"sad"] ? Sad : [face isEqual:@"angry"] ? Angry : [face isEqual:@"care"] ? Care : Love;
     UIView *sky = skyOver(window);
-    UIImage *picture = flyer(name), *star = glittering(set) ? starPicture() : nil, *other = nil;
+    if (soft) sky.alpha = .72;
+    UIImage *picture = flyer(name), *star = !soft && glittering(set) ? starPicture() : nil, *other = nil;
     if (kind == Sad) other = flyer(@"plain_drop");
     else if (kind == Angry) other = flyer(@"plain_fire");
     else if (kind == Wow) other = flyer(@"plain_star");
@@ -894,6 +897,7 @@ void FBPStoryTapped(UIView *view) {
     UIWindow *window = view.window;
     if (!window) return;
     CGPoint from = [view convertPoint:CGPointMake(CGRectGetMidX(view.bounds),CGRectGetMidY(view.bounds)) toView:window];
+    if (!FBPEnabled(FBPFacesSuper)) return;                            // switched off: Facebook's own flight is hidden, and none of ours
     NSString *great = fingered(view) ? greatOf(view) : nil;
     if (great) { greatFace(window,from,great,NO); return; }
     BOOL many = ofCrowd(view);

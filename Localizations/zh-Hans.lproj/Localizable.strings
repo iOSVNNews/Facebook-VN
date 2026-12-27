@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass 标签栏";
 "row.oleddividers.desc" = "在 OLED 模式下保留帖子之间的浅色分隔线。关闭则整个信息流全黑。";
 "row.oleddividers.title" = "显示帖子分隔线";
-"row.oledgreydiag.desc" = "记录 OLED 未变黑的大块灰色区域，供提交错误报告使用。仅在诊断版本中可用。";
-"row.oledgreydiag.title" = "记录灰色区域";
 "row.reset.title" = "重置所有设置";
 "row.suspend.desc" = "强制关闭 Facebook；重新打开以应用更改。";
 "row.suspend.title" = "关闭应用";
@@ -761,3 +759,13 @@
 "petals.mai" = "黄梅花瓣";
 "footer.petals" = "两个都开则混合飘落，只开一个则只飘那一种。都关则没有花瓣，圣诞雪花仍会飘落。";
 "ownfollowers.example" = "120万";
+"row.facefx.title" = "点心情时的特效";
+"row.facesoft.title" = "柔和特效";
+"row.facesoft.desc" = "图标更少、更小、更淡。";
+"footer.facefx" = "关闭后，对帖子或快拍点心情时屏幕上不会有任何飞出的图标。";
+"row.notifytest.title" = "发送测试通知";
+"row.notifytest.desc" = "通过应用自己的通知中心发送。";
+"row.nomessengerbar.title" = "移除 Messenger 栏";
+"row.nomessengerbar.desc" = "隐藏公共主页照片帖子下方的“在 Messenger 中打开”栏。";
+"row.reelshideseekbar.title" = "隐藏进度条";
+"row.reelshideseekbar.desc" = "让 Reels 的进度条不再出现，连同让它回来的触摸条一起隐藏。";

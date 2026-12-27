@@ -110,6 +110,16 @@
  },
  {
   "nhom": "Sự cố hay gặp",
+  "hoi": "Bảng tin trống, không hiện bài viết",
+  "dap": "Bản 1.2.70 đã sửa lỗi này, hãy cập nhật trước.\n\nVẫn trống thì thử lần lượt:\n1. Kéo bảng tin xuống để tải lại.\n2. Tắt \"Không tự tải lại\" và \"Dọn bộ nhớ mỗi lần mở\", rồi mở lại app.\n3. Gửi báo lỗi cho iOSVN.",
+  "tu": "không hiện bài viết trắng mất bài feed không tải được",
+  "group": "Common problems",
+  "ask": "The feed is empty, no posts",
+  "answer": "Version 1.2.70 fixes this, so update first.\n\nStill empty? Try in this order:\n1. Pull the feed down to reload.\n2. Turn off \"Do Not Refresh On Return\" and the cache clearing at every launch, then reopen the app.\n3. Send a report to iOSVN.",
+  "find": "empty feed blank no posts not loading"
+ },
+ {
+  "nhom": "Sự cố hay gặp",
   "hoi": "Vẫn còn quảng cáo hoặc bài gợi ý",
   "dap": "Vào Bảng tin sạch, kiểm tra \"Chặn quảng cáo\" và \"Chặn bài gợi ý\" đã bật. Kéo xuống để tải lại bảng tin.\n\nCòn lọt thì lướt tới đúng chỗ có quảng cáo rồi vào Báo lỗi gửi ngay, ghi rõ thấy ở Bảng tin, Reels hay tin. Nhật ký lúc đó có ghi loại quảng cáo, iOSVN thêm vào danh sách chặn được mà không cần cài lại app.",
   "trang": "ads",
@@ -283,6 +293,16 @@
   "ask": "Change the reaction faces",
   "answer": "Colours & type › \"Reaction Faces\". Use a ready-made set or your own pictures, GIFs included. Only you see them; others see the usual reactions.",
   "find": "like icon reaction"
+ },
+ {
+  "nhom": "Giao diện",
+  "hoi": "Tắt hiệu ứng khi thả tim",
+  "dap": "Vào Tiện ích, tắt \"Hiệu ứng khi thả cảm xúc\".\n\nMuốn giữ mà bớt chói thì bật \"Hiệu ứng nhẹ\": ít icon hơn, nhỏ và mờ hơn.",
+  "tu": "thả tim sáng màn hình cảm xúc bay chói siêu cảm xúc",
+  "group": "Looks",
+  "ask": "Turn off the effect when I react",
+  "answer": "Open Extras and turn off \"Reaction effects\".\n\nTo keep it but softer, turn on \"Gentle effects\": fewer, smaller and fainter icons.",
+  "find": "heart like reaction effect bright screen off"
  },
  {
   "nhom": "Giao diện",

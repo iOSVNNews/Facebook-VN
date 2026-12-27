@@ -54,7 +54,9 @@ FacebookPV_FILES = \
 	src/Features/Feed/FBPFeedRules.m \
 	src/Core/FBPRemoteText.m \
 	src/Core/FBPLunar.c \
+	src/Features/Feed/FBPFeedMessengerBarHooks.xm \
 	src/Features/Ads/FBPAdsHooks.xm \
+	src/Features/Marketplace/FBPMarketplaceSuggestions.m \
 	src/Features/Audio/FBPAudioFocus.xm \
 	src/Features/Audio/FBPBackgroundPlay.xm \
 	src/Features/Comments/FBPCommentHooks.xm \
@@ -189,6 +191,7 @@ FBP_INCLUDE_DIRS = \
 	src/Features/Fonts \
 	src/Features/Language \
 	src/Features/Links \
+	src/Features/Marketplace \
 	src/Features/Notifications \
 	src/Features/OLED \
 	src/Features/Privacy \
@@ -203,13 +206,11 @@ FacebookPV_CFLAGS  = -fobjc-arc -Wno-deprecated-declarations \
 # VideoToolbox and CoreVideo are for FBPMediaConverter: the AV1-decoder
 # capability probe calls VTDecompressionSessionCreate directly, and the decode
 # side hands back CVPixelBuffers.
-# Diagnostic build. FBP_DIAG=1 compiles in the [FBPDIAG] os_log trace that
-# src/PluginsInject/Header.h declares — the keychain and container decisions, on
-# subsystem com.iosvn.facebookpv. Off by default, and it must stay off in a release:
-# the lines name keychain services. See FBPNotifyBridge/README.md.
-ifeq ($(FBP_DIAG),1)
-FacebookPV_CFLAGS += -DFBP_DIAG=1
-endif
+# The [FBPDIAG] trace is compiled into EVERY build, on subsystem
+# com.iosvn.facebookpv. What it records is a runtime choice now, made by the
+# switches on the settings page's Logs screen, not a build-time one: an
+# extension and a release build are exactly where a log is most needed and a
+# rebuild is least possible.
 
 FacebookPV_FRAMEWORKS = UIKit Foundation Vision LocalAuthentication ImageIO UniformTypeIdentifiers Photos PhotosUI QuartzCore CoreGraphics CoreText AVFoundation AVKit CoreMedia CoreVideo VideoToolbox Security PushKit CallKit UserNotifications WebKit
 
@@ -231,14 +232,10 @@ include $(THEOS_MAKE_PATH)/aggregate.mk
 # compile in a `( … )` subshell that parse-sh would skip, so the sed first
 # unwraps it to a bare command. Logos .xm files appear as their preprocessed
 # .theos/obj/…/<name>.xm.mm; editing the original .xm is covered by .clangd above.
-.PHONY: compile-commands
-compile-commands:
-	@command -v bear >/dev/null 2>&1 || { \
-		echo "error: bear is not installed."; \
-		echo "       Debian/Ubuntu: sudo apt install bear"; \
-		echo "       macOS:         brew install bear"; \
-		exit 1; \
-	}
+# Written on its own, because the editor's config is worth regenerating after a
+# version bump or a new source directory without cleaning the build first.
+.PHONY: clangd
+clangd:
 	@echo "==> Generating .clangd…"
 	@sdk=$$(ls -d "$(THEOS)"/sdks/iPhoneOS*.sdk 2>/dev/null | sort -V | tail -1); \
 	if [ -z "$$sdk" ]; then \
@@ -280,7 +277,30 @@ compile-commands:
 		echo "    - missing_method_context"; \
 		echo "    - invalid_token_after_toplevel_declarator"; \
 		echo "    - fatal_too_many_errors"; \
+		echo ""; \
+		echo "---"; \
+		echo "# Logos is not Objective-C. %hook, %group and %init are"; \
+		echo "# preprocessor syntax clangd cannot parse, so it loses its place"; \
+		echo "# and reports whatever follows as undeclared: the list above was"; \
+		echo "# one name per construct and grew with every new one. Everything"; \
+		echo "# is off in a .xm instead. Navigation and highlighting still work;"; \
+		echo "# what is lost is an opinion that was never right. The check that"; \
+		echo "# is right is scripts/doctor.py, which runs the logos"; \
+		echo "# preprocessor and compiles what comes out."; \
+		echo "If:"; \
+		echo "  PathMatch: .*\\.(xm|xi|x)"; \
+		echo "Diagnostics:"; \
+		echo "  Suppress: \"*\""; \
 	} > .clangd
+
+.PHONY: compile-commands
+compile-commands: clangd
+	@command -v bear >/dev/null 2>&1 || { \
+		echo "error: bear is not installed."; \
+		echo "       Debian/Ubuntu: sudo apt install bear"; \
+		echo "       macOS:         brew install bear"; \
+		exit 1; \
+	}
 	@echo "==> Recording compile commands with bear…"
 	@$(MAKE) clean >/dev/null
 	@$(MAKE) -n | sed -E 's/.*set -o pipefail; \(//; s/\)[[:space:]]*$$//' \

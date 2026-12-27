@@ -125,9 +125,21 @@ NSString *FBPWordsUnder(UIView *hit, CGPoint at, UIView *from) {
 @end
 @implementation FBPTwoTaps {
     NSUInteger _downs, _turn;
+    NSTimeInterval _lifted;                      // when and where the first tap ended
+    CGPoint _where;
 }
-- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { _downs++; [super touchesBegan:touches withEvent:event]; }
+// Given up from outside, the recognizer of iOS may still remember the first tap until the next touch
+// comes: that single touch, seconds later, then counted as the second one and copied. So the two
+// taps are measured here as well, and a pair that is none goes no further.
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    UITouch *finger = touches.anyObject;
+    CGPoint here = [finger locationInView:self.view];
+    if (_downs && (finger.timestamp - _lifted > kSecond + .06 || hypot(here.x - _where.x,here.y - _where.y) > 40)) { self.state = UIGestureRecognizerStateFailed; return; }
+    _downs++;
+    [super touchesBegan:touches withEvent:event];
+}
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    _lifted = touches.anyObject.timestamp; _where = [touches.anyObject locationInView:self.view];
     [super touchesEnded:touches withEvent:event];
     if (_downs != 1 || self.state != UIGestureRecognizerStatePossible) return;
     NSUInteger turn = _turn;
@@ -137,7 +149,7 @@ NSString *FBPWordsUnder(UIView *hit, CGPoint at, UIView *from) {
         if (me && me->_turn == turn && me->_downs == 1 && me.state == UIGestureRecognizerStatePossible) me.state = UIGestureRecognizerStateFailed;
     });
 }
-- (void)reset { [super reset]; _downs = 0; _turn++; }
+- (void)reset { [super reset]; _downs = 0; _lifted = 0; _turn++; }
 @end
 
 static BOOL isTap(UIGestureRecognizer *g) {
@@ -148,23 +160,29 @@ static BOOL isTap(UIGestureRecognizer *g) {
 @interface FBPTapCopier : NSObject <UIGestureRecognizerDelegate>
 @end
 @implementation FBPTapCopier {
-    NSString *_words;                            // under the last finger that came down
+    NSString *_words, *_first;                   // under the last finger that came down, and the one before
+    NSTimeInterval _down, _downFirst;
 }
 + (instancetype)shared { static FBPTapCopier *one; static dispatch_once_t once; dispatch_once(&once,^{ one = [self new]; }); return one; }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)g shouldReceiveTouch:(UITouch *)touch {
     if (!FBPEnabled(FBPKeyTapCopy) || FBPLocked()) return NO;
+    // A finger that stops a moving list is not reading.
+    for (UIView *up = touch.view; up; up = up.superview) if ([up isKindOfClass:UIScrollView.class] && (((UIScrollView *)up).isDecelerating || ((UIScrollView *)up).isDragging)) return NO;
     UIView *window = g.view;
+    _first = _words; _downFirst = _down;
     _words = FBPWordsUnder(touch.view,[touch locationInView:window],window);
+    _down = touch.timestamp;
     return _words != nil;
 }
 // Lists still scroll and holding still opens Facebook's menu; only other taps stand back.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)g shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)other { return !isTap(other); }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)g shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)other { return FBPEnabled(FBPKeyTapCopy) && isTap(other); }
 - (void)tapped:(UITapGestureRecognizer *)g {
-    if (g.state != UIGestureRecognizerStateRecognized || !_words.length) return;
+    // Both taps on the same words, one right after the other.
+    if (g.state != UIGestureRecognizerStateRecognized || !_words.length || ![_words isEqualToString:_first ?: @""] || _down - _downFirst > .7) return;
     UIPasteboard.generalPasteboard.string = _words;
     FBPHealthNote(FBPKeyTapCopy,YES,[NSString stringWithFormat:@"đã chép %lu chữ",(unsigned long)_words.length]);    // never the words
-    _words = nil;
+    _words = _first = nil;
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
     [FBPToastManager.shared showMessage:FBPL(@"reader.copied") success:YES];
 }

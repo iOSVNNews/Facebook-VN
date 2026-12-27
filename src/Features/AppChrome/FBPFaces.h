@@ -3,7 +3,8 @@
 #import <UIKit/UIKit.h>
 #define FBPFacesSet @"chrome.faces.set"        // "1" to "11", "own" for the person's pictures, "off" for Facebook's
 #define FBPFacesFill @"chrome.faces.fill"      // the set that fills in where an own picture is missing
-#define FBPFacesSuper @"chrome.faces.super"    // a heart that is given breaks into a crowd
+#define FBPFacesSuper @"chrome.faces.super"    // a heart that is given breaks into a crowd; off: nothing flies at all
+#define FBPFacesSoft @"chrome.faces.soft"      // a small crowd, near the finger and half seen through
 @interface FBPFacesController : UITableViewController
 @end
 #ifdef __cplusplus

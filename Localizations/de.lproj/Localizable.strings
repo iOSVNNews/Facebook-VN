@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass Tab-Leiste";
 "row.oleddividers.desc" = "Behält die feinen Linien zwischen Beiträgen im OLED-Modus. Aus für einen komplett schwarzen Feed.";
 "row.oleddividers.title" = "Beitragstrennlinien anzeigen";
-"row.oledgreydiag.desc" = "Protokolliert große Flächen, die OLED grau gelassen hat, für Fehlerberichte. Nur in Diagnose-Builds.";
-"row.oledgreydiag.title" = "Graue Flächen protokollieren";
 "row.reset.title" = "Alle Einstellungen zurücksetzen";
 "row.suspend.desc" = "Facebook erzwungen schließen; zum Anwenden erneut öffnen.";
 "row.suspend.title" = "App beenden";
@@ -761,3 +759,13 @@
 "petals.mai" = "Aprikosenblüten";
 "footer.petals" = "Beide an: gemischt. Nur eine an: nur diese Sorte. Beide aus: keine Blüten, der Weihnachtsschnee fällt weiter.";
 "ownfollowers.example" = "1,2 Mio.";
+"row.facefx.title" = "Effekte bei Reaktionen";
+"row.facesoft.title" = "Sanfte Effekte";
+"row.facesoft.desc" = "Weniger, kleinere und blassere Symbole.";
+"footer.facefx" = "Aus: Beim Reagieren auf einen Beitrag oder eine Story fliegt nichts über den Bildschirm.";
+"row.notifytest.title" = "Testmitteilung senden";
+"row.notifytest.desc" = "Wird über die Mitteilungszentrale der App gesendet.";
+"row.nomessengerbar.title" = "Messenger-Leiste entfernen";
+"row.nomessengerbar.desc" = "Blendet die Leiste „Wird in Messenger geöffnet“ unter Fotobeiträgen von Seiten aus.";
+"row.reelshideseekbar.title" = "Fortschrittsleiste ausblenden";
+"row.reelshideseekbar.desc" = "Hält die Fortschrittsleiste in Reels aus dem Bild, samt dem Streifen, der sie zurückholt.";

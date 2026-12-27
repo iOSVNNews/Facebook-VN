@@ -453,6 +453,18 @@ static void FBPAttachWordmarkGesture(UIView *bar) {
     __weak UIView *weak = self;
     dispatch_async(dispatch_get_main_queue(), ^{ if (weak.superview) FBPTitleApply(weak); });
 }
+// Some iPhones name it with a label instead (upstream 1.1.5).
+- (void)setAccessibilityLabel:(NSString *)name {
+    %orig;
+    if (![name isEqualToString:@"Facebook"] || !FBPTitleOwn() || !NSThread.isMainThread || ![self isKindOfClass:UIImageView.class]) return;
+    __weak UIView *weak = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIView *logo = weak;
+        if (!logo.superview || !FBPIsWordmarkView(logo)) return;
+        gFBPWordmark = logo;
+        FBPTitleApply(logo);
+    });
+}
 %end
 %end
 

@@ -369,8 +369,6 @@
 "row.glasstabbar.title" = "Liquid Glass タブバー";
 "row.oleddividers.desc" = "OLEDモードで投稿間の薄い線を残します。オフにするとフィード全体が黒になります。";
 "row.oleddividers.title" = "投稿の区切り線を表示";
-"row.oledgreydiag.desc" = "OLED がグレーのままにした大きな領域を、バグ報告用に記録します。診断ビルドのみ。";
-"row.oledgreydiag.title" = "グレーの領域をログに記録";
 "row.reset.title" = "すべての設定をリセット";
 "row.suspend.desc" = "Facebook を強制終了します。変更を適用するには開き直してください。";
 "row.suspend.title" = "アプリを終了";
@@ -761,3 +759,13 @@
 "petals.mai" = "黄梅の花びら";
 "footer.petals" = "両方オンで混ざって舞い、片方だけならその花だけが舞います。両方オフにすると花びらは出ませんが、クリスマスの雪は降ります。";
 "ownfollowers.example" = "120万";
+"row.facefx.title" = "リアクションのエフェクト";
+"row.facesoft.title" = "控えめなエフェクト";
+"row.facesoft.desc" = "アイコンを少なく、小さく、薄くします。";
+"footer.facefx" = "オフにすると、投稿やストーリーズにリアクションしても画面に何も飛びません。";
+"row.notifytest.title" = "テスト通知を送信";
+"row.notifytest.desc" = "アプリ自身の通知センターから送信します。";
+"row.nomessengerbar.title" = "Messengerバーを削除";
+"row.nomessengerbar.desc" = "ページの写真投稿の下に表示される「Messengerで開く」バーを非表示にします。";
+"row.reelshideseekbar.title" = "シークバーを隠す";
+"row.reelshideseekbar.desc" = "リールの進行バーを画面から外し、それを呼び戻す帯も隠します。";

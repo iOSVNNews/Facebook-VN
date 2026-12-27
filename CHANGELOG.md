@@ -2,6 +2,23 @@
 
 Trước bản 1.2.26 app tên là Facebook PV.
 
+## Bản 1.2.70
+
+Phần lớn lấy từ [Facebook Plus 1.1.5](https://github.com/shajon-dev/Facebook-Plus/releases/tag/v1.1.5) của S. SHAJON (GPLv3), phần Messenger và gợi ý Marketplace của Thetromboneman1.
+
+- **Hết treo logo rồi văng lúc mở app:** mod không còn hỏi kích thước màn hình khi app chưa khởi động xong.
+- **Bản ký lại bớt văng ngay giây đầu:** thư mục dùng chung được kiểm tra mở được rồi mới đưa cho Facebook, không được thì dùng thư mục khác.
+- **Bảng tin không còn trống:** "Không tự tải lại" chỉ có tác dụng trong 30 phút sau khi rời app. Mở app mới hoặc vừa dọn bộ nhớ thì Facebook tải bài như thường.
+- **Chia sẻ ảnh, link vào Facebook từ app khác** không còn tự đóng trên bản ký lại, nhận ra tài khoản đang đăng nhập và theo chế độ tối. Cần `FBPShareBridge.dylib`, có sẵn trong IPA.
+- **Chặn thêm quảng cáo:** quảng cáo giả làm bình luận để mở Messenger, thanh "Mở trong Messenger" dưới ảnh của Trang (có công tắc), quảng cáo Marketplace được tải sẵn. Marketplace bỏ cả gợi ý nhóm và Trang theo hai công tắc có sẵn.
+- **Reels:** thêm công tắc ẩn thanh tua (tắt sẵn). "Reels tràn màn hình" lấp hết mảng xám ở đáy và bỏ ô bình luận khi mở Reels từ link. Ẩn thanh tìm kiếm không còn kéo tên và chú thích xuống.
+- **Hết nháy trắng đen khi để nền trắng:** lúc rời app iOS chụp hai ảnh sáng và tối cho màn đa nhiệm, "Nền đen tuyền" nhận nhầm là máy đổi giao diện rồi ép app sang tối, có lúc kẹt luôn. Giờ mod không ép giao diện nữa và bỏ qua lúc app ở nền.
+- **OLED theo giao diện Facebook đang dùng,** không còn nửa đen nửa trắng khi iPhone để tối mà Facebook để sáng.
+- **Tiện ích › Hiệu ứng khi thả cảm xúc:** tắt hẳn, hoặc chọn "Hiệu ứng nhẹ" với ít icon hơn, nhỏ và mờ hơn.
+- **Chạm 2 lần để chép chữ:** hết trường hợp chạm một lần cũng chép, và không chép khi chạm để dừng danh sách đang trôi.
+- **Dấu tích và tên nhiều màu** tìm đúng tên trên trang của bạn theo dữ liệu Facebook, không còn đặt nhầm lên tên người khác.
+- **Gửi thử một thông báo** ở trang Thông báo. Nhật ký của tiện ích thông báo chỉ ghi độ dài, không ghi nội dung.
+
 ## Bản 1.2.69
 
 - **13 biểu tượng app mới:** Tết Đinh Mùi đỏ, Tết Đinh Mùi xanh, Sakura, Cyber, Đại dương, Vàng sang, Graffiti, Rừng đêm, Hologram, Sao băng, Kẹo ngọt, Retro wave, Kính màu. Cực quang được vẽ lại.
