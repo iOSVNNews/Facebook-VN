@@ -267,7 +267,7 @@ static void run(UIWindow *window) {
                                     FBPhotoViewController *photo = [FBPhotoViewController new];
                                     FBPViewerVisibility(photo,YES);
                                     CHECK(FBPViewerActive() && layer.player.rate == 0);
-                                    for (int i=0; i<100; ++i) { FBPListLayout(list); FBPScreenChanged(); }
+                                    for (int i=0; i<100; ++i) { FBPListLayout(list); FBPScreenChanged(window.rootViewController); }
                                     CHECK(layer.superlayer == wall.layer);
                                     FBPViewerVisibility(photo,NO);
                                     CHECK(!FBPViewerActive() && layer.player.rate > 0);

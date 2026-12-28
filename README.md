@@ -20,7 +20,7 @@ Tải gói ở mục [Releases](../../releases):
 - **Tiêm bằng app ký:** `FacebookPV.dylib`, thêm `FBPNotifyBridge.dylib` vào tiện ích thông báo và `FBPShareBridge.dylib` vào tiện ích chia sẻ (ShareExtension).
 - **Cài ngoài (sideload):** tự dựng IPA từ bản Facebook của bạn, xem mục [Build](#build). Repo không phát hành tệp IPA.
 
-## Mới nhất: 1.2.72
+## Mới nhất: 1.2.73
 
 - **Mở ảnh trên bảng tin:** lớp trang trí tránh giải mã ảnh lớn trên luồng giao diện để giảm khựng.
 

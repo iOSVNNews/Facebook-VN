@@ -2,6 +2,10 @@
 
 Trước bản 1.2.26 app tên là Facebook PV.
 
+## Bản 1.2.73
+
+- Đồng bộ phiên bản gói tài nguyên với bản dựng Facebook VN.
+
 ## Bản 1.2.72
 
 - Khi mở ảnh trên bảng tin, phần trang trí tránh đọc pixel từ ảnh lớn trên luồng giao diện. Các biểu tượng và nền nút nhỏ vẫn dùng được Liquid Glass.
