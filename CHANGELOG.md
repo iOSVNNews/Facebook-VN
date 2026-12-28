@@ -2,6 +2,12 @@
 
 Trước bản 1.2.26 app tên là Facebook PV.
 
+## Bản 1.2.71
+
+- **Khung bình luận trên Reels và video khi để nền sáng** giữ nền trắng của Facebook. Trước đây kính nằm trên nền video đen nên cả khung thành xám, chữ khó đọc.
+- **Thanh "Bình luận" không còn thành viên thuốc riêng** nằm đè lên khung, và phần tay nắm ở trên cùng một tấm với khung.
+- **Ô viết bình luận** trên khung đó có nền liền, bình luận chạy bên dưới không còn lộ qua.
+
 ## Bản 1.2.70
 
 Phần lớn lấy từ [Facebook Plus 1.1.5](https://github.com/shajon-dev/Facebook-Plus/releases/tag/v1.1.5) của S. SHAJON (GPLv3), phần Messenger và gợi ý Marketplace của Thetromboneman1.

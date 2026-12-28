@@ -110,6 +110,7 @@ static BOOL skipView(UIView *v);
 static BOOL floatsOverList(UIView *v);
 static void dropCard(UIView *v);
 static BOOL glassPanel(UIView *v, int depth);
+static BOOL lightOverDark(UIView *v);
 static BOOL holdsPane(UIView *v, int depth);
 static BOOL platePicture(UIView *v);
 
@@ -2034,7 +2035,7 @@ static void fitTitle(UIView *v, int depth) {
 }
 static void glassHead(UIView *bar) {
     UIWindow *w = bar.window;
-    if (!w || !wallpaper || !realGlass() || FBPViewerActive() || bar.hidden) return;
+    if (!w || !wallpaper || !realGlass() || FBPViewerActive() || bar.hidden || lightOverDark(bar)) return;
     CGFloat width = w.bounds.size.width;
     CGRect seen = [bar convertRect:bar.bounds toView:w];
     if (seen.size.width < .9 * width || seen.size.height < 30 || seen.size.height > 190 || CGRectGetMinY(seen) > 80) return;
@@ -2968,7 +2969,7 @@ BOOL FBPReplyBar(UIView *bar) {
     CGSize screen = bar.window.bounds.size;
     CGRect at = [bar convertRect:bar.bounds toView:bar.window];
     BOOL fits = at.size.width >= .9 * screen.width && at.size.height >= 36 && at.size.height <= .6 * screen.height && CGRectGetMaxY(at) > .3 * screen.height;
-    if (!wallpaper || !fits || FBPViewerActive()) {
+    if (!wallpaper || !fits || FBPViewerActive() || (!strip && lightOverDark(bar))) {
         if (strip) { [strip removeFromSuperview]; objc_setAssociatedObject(bar,&replyKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
         static int told;
         if (wallpaper && !fits && told < 6) { told++; FBPTraceLine(@"glass: reply bar passed over %@ %@",NSStringFromClass(bar.class),NSStringFromCGRect(at)); }
@@ -3876,15 +3877,93 @@ static void clearInside(UIView *v, CGFloat width, int depth) {
 // Only a fill that is already visible is replaced, so an empty full-screen
 // container never turns into a sheet of glass.
 static char sheetKey;                                                  // a sheet that FBPSheetLayout looks after
+static UIView *containedIn(UIView *sheet);
+// What lies under a sheet, from the back of the window up to it: the ground of the last view that
+// fills the screen. A video that does so is a dark ground whatever its colours are.
+static BOOL groundUnder(UIView *v, UIView *sheet, CGSize screen, int depth, int *left, BOOL *dark) {
+    if (v == sheet) {                                                  // some bring the black behind them along
+        CGFloat c[4];
+        if (containedIn(v) && rgba(v.backgroundColor,v,c) && c[3] >= .9) *dark = MAX(c[0],MAX(c[1],c[2])) < .2;
+        return YES;
+    }
+    BOOL large = v.bounds.size.width >= .9 * screen.width && v.bounds.size.height >= .7 * screen.height, holds = [sheet isDescendantOfView:v];
+    if (--*left < 0 || depth > 60 || (!holds && (!large || v.hidden || v.alpha < .5))) return NO;     // what holds it can still be fading in
+    if (large) {
+        CGFloat c[4];
+        NSString *layer = NSStringFromClass(v.layer.class);
+        if (rgba(v.backgroundColor,v,c) && c[3] >= .9) *dark = MAX(c[0],MAX(c[1],c[2])) < .2;
+        if ([layer hasPrefix:@"AV"] || [layer containsString:@"SampleBuffer"]) *dark = YES;
+        if ([v isKindOfClass:FBPWallpaper.class]) *dark = NO;          // the window behind a wallpaper is black, and never seen
+    }
+    for (UIView *sub in v.subviews) if (groundUnder(sub,sheet,screen,depth + 1,left,dark)) return YES;
+    return NO;
+}
+// The comments of a reel or a video, with the phone in light: black words on glass, and black behind
+// the glass. It came out a dull grey, under a white handle and a head of its own. Such a sheet keeps
+// the white Facebook gave it. In dark the glass is dark as well, and stays.
+static BOOL lightOverDark(UIView *v) {
+    static char overKey;
+    if (!v.window || v.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark) return NO;
+    UIView *sheet = nil;
+    for (UIView *up = v; up && ![up isKindOfClass:UIWindow.class]; up = up.superview) {
+        if (containedIn(up)) { sheet = up; break; }
+        CGFloat c[4];                                                  // the reel itself can be presented over the feed
+        if (up != v && up.bounds.size.height >= .9 * v.window.bounds.size.height && rgba(up.backgroundColor,up,c) && c[3] >= .9 && MAX(c[0],MAX(c[1],c[2])) < .2) break;
+        if (isPanel(up)) sheet = up;
+    }
+    if (!sheet) return NO;
+    NSNumber *known = objc_getAssociatedObject(sheet,&overKey);        // above 0: yes; below: no, and when that was
+    if (known.doubleValue > 0) return YES;
+    if (known && CACurrentMediaTime() + known.doubleValue < .5) return NO;
+    BOOL dark = NO;
+    int left = 700;
+    if (!groundUnder(v.window,sheet,v.window.bounds.size,0,&left,&dark)) dark = NO;
+    objc_setAssociatedObject(sheet,&overKey,@(dark ? 1 : -CACurrentMediaTime()),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    static int told;
+    if (dark && told++ < 6) FBPTraceLine(@"glass: bảng trượt trên nền tối, giữ nền của Facebook, %@",NSStringFromClass(sheet.class));
+    return dark;
+}
+// The head of a sheet that is glass already ("Bình luận" and the cross): a second pane in it was a
+// capsule lying across the first.
+static BOOL headOfGlass(UIView *v) {
+    CGSize size = v.bounds.size;
+    if (size.height > 90) return NO;
+    int level = 0;
+    for (UIView *up = v.superview; up && level < 12; up = up.superview, level++) {
+        UIView *pane = objc_getAssociatedObject(up,&pillKey);
+        if (pane.superview == up && pane.tag == 2 && !pane.hidden && up.bounds.size.height > 3 * size.height && size.width >= .9 * up.bounds.size.width)
+            return CGRectGetMinY([v convertRect:v.bounds toView:up]) < 60;
+    }
+    return NO;
+}
 static BOOL glassPanel(UIView *v, int depth) {
-    if (depth == 0) for (UIView *up = v; up; up = up.superview) if (objc_getAssociatedObject(up,&sheetKey)) return NO;
+    static CGFloat least;                                              // of a sheet the whole is meant, not the first strip in it
+    if (depth == 0) {
+        for (UIView *up = v; up; up = up.superview) if (objc_getAssociatedObject(up,&sheetKey)) return NO;
+        if (lightOverDark(v)) return NO;
+        least = 36;
+        for (UIView *up = v.superview; up; up = up.superview) {
+            UIView *in = containedIn(up);
+            if (in) { least = MAX(36,.3 * in.bounds.size.height); break; }
+        }
+        if (headOfGlass(v)) {
+            if (objc_getAssociatedObject(v,&pillKey)) removePill(v);
+            if (pagePaint(v.backgroundColor,v)) paint(v,UIColor.clearColor);
+            return YES;
+        }
+    }
+    UIView *held = containedIn(v);
+    if (held) {
+        if (depth && lightOverDark(v)) return NO;
+        least = MAX(36,.3 * held.bounds.size.height);
+    }
     if (depth > 4 || v.hidden || FBPIsSettingsTable(v) || objc_getAssociatedObject(v,&ownKey) ||
         !v.window || buttonView(v) || [v isKindOfClass:UIScrollView.class] ||
         [v isKindOfClass:UITableViewCell.class] || [v isKindOfClass:UICollectionViewCell.class] ||
         [v isKindOfClass:UILabel.class] || pictureView(v)) return NO;
     CGSize screen = v.window.bounds.size, size = v.bounds.size;
     BOOL made = objc_getAssociatedObject(v,&pillKey) != nil;
-    if (size.width >= .4 * screen.width && size.height >= 36 && size.height <= .96 * screen.height &&
+    if (size.width >= .4 * screen.width && size.height >= least && size.height <= .96 * screen.height &&
         (made || pagePaint(v.backgroundColor,v))) {
         if (pagePaint(v.backgroundColor,v)) paint(v,UIColor.clearColor);
         givePill(v,viewRadius(v) > 0 ? viewRadius(v) : 24,2);
@@ -4079,6 +4158,18 @@ static void hangIn(UIView *v, CGRect frame) {
     else if (v.subviews.firstObject != wall) [v sendSubviewToBack:wall];
     if (!CGRectEqualToRect(wall.frame,frame)) wall.frame = frame;
 }
+// The glass of a sheet: on what it holds, or on the plate in that which is as large.
+static UIView *sheetGlass(UIView *in, UIView *v, int depth) {
+    UIView *pane = objc_getAssociatedObject(v,&pillKey);
+    if (pane.superview == v && pane.tag == 2) return v;
+    if (depth < 5) for (UIView *sub in v.subviews)
+        if (sub.bounds.size.width >= .98 * in.bounds.size.width && sub.bounds.size.height >= .8 * in.bounds.size.height &&
+            fabs(CGRectGetMinY([sub convertRect:sub.bounds toView:in])) < 2) {
+            UIView *found = sheetGlass(in,sub,depth + 1);
+            if (found) return found;
+        }
+    return nil;
+}
 // YES when the sheet has its wallpaper.
 static BOOL sheetGround(UIView *sheet) {
     UIView *in = containedIn(sheet);
@@ -4105,8 +4196,9 @@ static BOOL sheetGround(UIView *sheet) {
                 if (pagePaint(strip.backgroundColor,strip)) paint(strip,UIColor.clearColor);
             }
         } else if (strip) {
-            objc_setAssociatedObject(in,&liftKey,@(lift),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            UIView *under = objc_getAssociatedObject(in,&pillKey), *band = objc_getAssociatedObject(strip,&bandKey);
+            UIView *host = sheetGlass(in,in,0);
+            objc_setAssociatedObject(host ?: in,&liftKey,@(lift),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            UIView *under = host ? objc_getAssociatedObject(host,&pillKey) : nil, *band = objc_getAssociatedObject(strip,&bandKey);
             if (under) {
                 if (!band) {
                     band = readablePane();
@@ -4143,9 +4235,18 @@ static BOOL sheetGround(UIView *sheet) {
     return tall;
 }
 
+// It was glass already when the phone went from dark to light: its paint is gone, so the glass is filled.
+static void sheetSolid(UIView *sheet) {
+    UIView *in = containedIn(sheet), *host = in ? sheetGlass(in,in,0) : nil, *strip = in ? handleStrip(sheet,in) : nil;
+    UIView *panes[2] = { host ? objc_getAssociatedObject(host,&pillKey) : nil, strip ? objc_getAssociatedObject(strip,&bandKey) : nil };
+    for (int i = 0; i < 2; i++)
+        if ([panes[i] isKindOfClass:UIVisualEffectView.class]) ((UIVisualEffectView *)panes[i]).contentView.backgroundColor = UIColor.systemBackgroundColor;
+}
+
 void FBPFloatingLayout(UIView *view) {
     if (view.window) FBPScreensFloated(view);
     if (!realGlass() || !view.window || !sweptFills || FBPViewerActive()) return;
+    if (lightOverDark(view)) { sheetSolid(view); return; }
     if (sheetGround(view)) return;
     if (glassPanel(view,0) && containedIn(view)) sheetGround(view);         // its glass is there now: the strip joins it
 }
