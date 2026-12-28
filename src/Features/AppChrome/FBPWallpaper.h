@@ -36,7 +36,14 @@ void FBPButtonLayout(UIButton *button);
 // The same from the button's own layout, where most calls change nothing.
 void FBPButtonLaidOut(UIButton *button);
 BOOL FBPButtonStyled(UIButton *button);
-// The one colour a picture comes down to.
+// Cosmetic probes run on the UI thread and may decode the entire bitmap.
+static inline BOOL FBPChromeImageCanSample(CGImageRef image) {
+    if (!image) return NO;
+    size_t height = CGImageGetHeight(image);
+    size_t width = CGImageGetWidth(image);
+    return height > 0 && width > 0 && width <= (512u * 512u) / height;
+}
+// The one colour a small decoration image comes down to.
 UIColor *FBPImageTone(UIImage *image);
 void FBPResetButtons(void);
 // Round glass behind one of the mod's own buttons (Reels: eye, download, PiP).

@@ -52,7 +52,7 @@ static FBPKind kindOf(id object) {
                           UIImageView.class,UISwitch.class,UISlider.class,UISegmentedControl.class,UIPickerView.class,UIPageControl.class])
             if ([object isKindOfClass:c]) kind |= FBPKindSkip;
         for (NSString *part in @[@"SearchField",@"SearchBar",@"CommentInput",@"SearchBox",@"Video",@"Player",
-                                 @"Camera",@"WebView",@"MapView",@"Keyboard"])
+                                 @"Camera",@"WebView",@"MapView",@"Keyboard",@"WebPhotoView"])
             if ([name containsString:part]) kind |= FBPKindSkip;
         // "Keyboard" is in its name, yet it is a bar of the composer and not a keyboard.
         if ([name containsString:@"ComposerInlineKeyboardToolbar"]) kind = (kind & ~FBPKindSkip) | FBPKindTray;
@@ -1032,7 +1032,7 @@ static CGImageRef shownCG(UIImageView *v) {
     return now ?: image.CGImage;
 }
 static BOOL pageCorner(CGImageRef image, UIView *v) {
-    if (!image || CGImageGetWidth(image) < 6 || CGImageGetHeight(image) < 6) return NO;
+    if (!FBPChromeImageCanSample(image) || CGImageGetWidth(image) < 6 || CGImageGetHeight(image) < 6) return NO;
     CGImageRef bit = CGImageCreateWithImageInRect(image,CGRectMake(0,0,2,2));
     if (!bit) return NO;
     uint8_t px[4] = {0};
@@ -1146,6 +1146,7 @@ static BOOL fadeStops(NSArray *colors, UIView *v) {
     return solid && clear;
 }
 static BOOL fadePicture(CGImageRef image, UIView *v) {
+    if (!FBPChromeImageCanSample(image)) return NO;
     size_t wide = CGImageGetWidth(image), high = CGImageGetHeight(image);
     if (wide < 3 || high < 1) return NO;
     static char lookedKey;   // once per picture
@@ -1225,6 +1226,8 @@ static UIColor *plateTone(UIImageView *v) {
     if (!image || v.subviews.count) return nil;
     // A photograph is no plate, and drawing one down to a few points to find that out took longest.
     if (image.size.width > 130 && image.size.height > 130) return nil;
+    CGImageRef shown = shownCG(v);
+    if (shown && !FBPChromeImageCanSample(shown)) return nil;
     BOOL dyed = image.renderingMode == UIImageRenderingModeAlwaysTemplate;
     UIColor *tint = v.tintColor;
     CGFloat t[4] = {0};
@@ -1239,7 +1242,6 @@ static UIColor *plateTone(UIImageView *v) {
     if (c) {
         // Straight from its pixels: drawn as a UIImage, one with stretchable edges keeps those at
         // full size and nothing of its middle is left in so small a square.
-        CGImageRef shown = shownCG(v);
         if (shown) CGContextDrawImage(c,CGRectMake(0,0,8,8),shown);
         else {
             UIGraphicsPushContext(c);
@@ -1272,7 +1274,7 @@ static BOOL greyTone(UIColor *tone, UIView *v) {
 static BOOL platePicture(UIView *v) {
     if ([v isKindOfClass:UIImageView.class]) return greyTone(plateTone((UIImageView *)v),v);
     CFTypeRef raw = [v isKindOfClass:UIImageView.class] ? shownCG((UIImageView *)v) : (__bridge CFTypeRef)v.layer.contents;
-    if (!raw || v.subviews.count || CFGetTypeID(raw) != CGImageGetTypeID()) return NO;
+    if (!raw || v.subviews.count || CFGetTypeID(raw) != CGImageGetTypeID() || !FBPChromeImageCanSample((CGImageRef)raw)) return NO;
     static char lookedKey;
     NSArray *seen = objc_getAssociatedObject(v,&lookedKey);
     if (seen && [seen[0] pointerValue] == raw) return [seen[1] boolValue];
@@ -2279,7 +2281,7 @@ static void huntTold(NSString *what, UIView *v) {
 static BOOL cornerCover(UIImageView *v) {
     CGSize size = v.bounds.size;
     CGImageRef image = shownCG(v);
-    if (!image || size.width < 24 || size.width > 90 || fabs(size.width - size.height) > 2 || v.subviews.count) return NO;
+    if (!FBPChromeImageCanSample(image) || size.width < 24 || size.width > 90 || fabs(size.width - size.height) > 2 || v.subviews.count) return NO;
     static char lookedKey;
     NSArray *seen = objc_getAssociatedObject(v,&lookedKey);
     if (seen && [seen[0] pointerValue] == image) return [seen[1] boolValue];
@@ -2410,6 +2412,7 @@ static void checkTiles(void) {
 // Is it one shade from edge to edge? A gradient of the system, or a picture whose every line has
 // one colour: "Nhạc" is a tile of that kind, and which of the two it is changes with the app.
 static BOOL evenLines(CGImageRef image) {
+    if (!FBPChromeImageCanSample(image)) return NO;
     enum { W = 5, H = 7 };
     uint8_t px[H][W][4] = {{{0}}};
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();

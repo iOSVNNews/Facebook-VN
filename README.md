@@ -20,7 +20,9 @@ Tải gói ở mục [Releases](../../releases):
 - **Tiêm bằng app ký:** `FacebookPV.dylib`, thêm `FBPNotifyBridge.dylib` vào tiện ích thông báo và `FBPShareBridge.dylib` vào tiện ích chia sẻ (ShareExtension).
 - **Cài ngoài (sideload):** tự dựng IPA từ bản Facebook của bạn, xem mục [Build](#build). Repo không phát hành tệp IPA.
 
-## Mới nhất: 1.2.71
+## Mới nhất: 1.2.72
+
+- **Mở ảnh trên bảng tin:** lớp trang trí tránh giải mã ảnh lớn trên luồng giao diện để giảm khựng.
 
 - **Khung bình luận trên Reels và video** khi để nền sáng giữ nền trắng, không còn xám đục, thanh tiêu đề không còn lệch.
 - **Mang các sửa lỗi của Facebook Plus 1.1.5 sang:** app treo logo hoặc văng ngay lúc mở, bảng tin trống, tên người đăng Reels bị tụt, OLED nửa đen nửa trắng.

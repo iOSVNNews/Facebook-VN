@@ -55,6 +55,18 @@ static void later(double seconds, dispatch_block_t block) {
 
 static void run(UIWindow *window) {
     NSLog(@"Simulator runtime iOS %@", UIDevice.currentDevice.systemVersion);
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = 1;
+    CGSize iconSize = CGSizeMake(32,32);
+    CGSize photoSize = CGSizeMake(1000,800);
+    void (^fill)(UIGraphicsImageRendererContext *) = ^(UIGraphicsImageRendererContext *context) {
+        CGContextSetFillColorWithColor(context.CGContext,UIColor.grayColor.CGColor);
+        CGContextFillRect(context.CGContext,CGRectMake(0,0,1000,800));
+    };
+    UIImage *smallBitmap = [[[UIGraphicsImageRenderer alloc] initWithSize:iconSize format:format] imageWithActions:fill];
+    UIImage *largeBitmap = [[[UIGraphicsImageRenderer alloc] initWithSize:photoSize format:format] imageWithActions:fill];
+    CHECK(FBPImageTone(smallBitmap) != nil);
+    CHECK(FBPImageTone(largeBitmap) == nil);
     FBPPrefs *p = FBPPrefs.shared;
     [p resetToDefaults];
     CHECK([p boolForKey:FBPWallGlass]);

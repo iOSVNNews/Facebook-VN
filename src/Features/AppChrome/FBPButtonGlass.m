@@ -87,10 +87,12 @@ UIColor *FBPImageTone(UIImage *image) {
     if (!image) return nil;
     UIColor *tone = objc_getAssociatedObject(image,&toneKey);
     if (tone) return tone;
+    CGImageRef bitmap = image.CGImage;
+    if (!FBPChromeImageCanSample(bitmap)) return nil;
     uint8_t px[4] = {0};
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     CGContextRef c = CGBitmapContextCreate(px,1,1,8,4,space,(CGBitmapInfo)kCGImageAlphaPremultipliedLast);
-    if (c && image.CGImage) CGContextDrawImage(c,CGRectMake(0,0,1,1),image.CGImage);
+    if (c) CGContextDrawImage(c,CGRectMake(0,0,1,1),bitmap);
     CGContextRelease(c); CGColorSpaceRelease(space);
     CGFloat k = px[3] ? px[3] : 1;
     tone = [UIColor colorWithRed:px[0]/k green:px[1]/k blue:px[2]/k alpha:px[3]/255.];

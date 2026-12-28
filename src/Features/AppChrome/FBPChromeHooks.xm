@@ -635,8 +635,8 @@ static void FBPWatchTitle(void) {
 %end
 %hook UIViewController
 - (void)viewWillAppear:(BOOL)animated {
-    %orig;
     FBPViewerVisibility(self,YES);
+    %orig;
     FBPComposerOpening(self);
 }
 - (void)viewIsAppearing:(BOOL)animated {

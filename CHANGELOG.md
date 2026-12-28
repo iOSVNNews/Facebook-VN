@@ -2,6 +2,10 @@
 
 Trước bản 1.2.26 app tên là Facebook PV.
 
+## Bản 1.2.72
+
+- Khi mở ảnh trên bảng tin, phần trang trí tránh đọc pixel từ ảnh lớn trên luồng giao diện. Các biểu tượng và nền nút nhỏ vẫn dùng được Liquid Glass.
+
 ## Bản 1.2.71
 
 - **Khung bình luận trên Reels và video khi để nền sáng** giữ nền trắng của Facebook. Trước đây kính nằm trên nền video đen nên cả khung thành xám, chữ khó đọc.
