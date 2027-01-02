@@ -25,6 +25,16 @@ UIImage *FBPArtImage(NSString *name) { return nil; }
 void FBPFacesLikeButton(UIView *control) {}
 void FBPEmojiFace(UIView *words) {}
 
+// The live button and settings surfaces use a single clipped glass view
+// in UIBackgroundConfiguration.customView, no second effect on the configuration.
+static BOOL hasGlass(UIBackgroundConfiguration *bg) {
+    UIView *plate = bg.customView;
+    if (!plate || plate.userInteractionEnabled || bg.visualEffect || plate.subviews.count != 1) return NO;
+    UIVisualEffectView *view = (id)plate.subviews.firstObject;
+    return [view isKindOfClass:UIVisualEffectView.class] && view.clipsToBounds &&
+           [view.effect isKindOfClass:NSClassFromString(@"UIGlassEffect")];
+}
+
 static void result(NSString *s) {
     [s writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/result"]
         atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -155,7 +165,7 @@ static void run(UIWindow *window) {
     FBActionButton *icon = [[FBActionButton alloc] initWithFrame:CGRectMake(10,10,44,44)];
     [icon setImage:[UIImage systemImageNamed:@"magnifyingglass"] forState:UIControlStateNormal];
     [root addSubview:icon];
-    CHECK(icon.configuration.background.visualEffect && icon.currentImage);
+    CHECK(hasGlass(icon.configuration.background) && icon.currentImage);
     CHECK(icon.configuration.background.backgroundInsets.leading > 0);
     icon.frame = CGRectMake(0,0,320,100);
     FBPButtonLayout(icon);
@@ -185,11 +195,11 @@ static void run(UIWindow *window) {
     UISwitch *toggle = [UISwitch new];
     row.accessoryView = toggle;
     FBPStyleSettingsRow(row);
-    CHECK([row.backgroundConfiguration.visualEffect isKindOfClass:NSClassFromString(@"UIGlassEffect")]);
+    CHECK(hasGlass(row.backgroundConfiguration));
     CHECK(row.accessoryView == toggle && toggle.userInteractionEnabled);
     UIButton *tile = [[UIButton alloc] initWithFrame:CGRectMake(0,0,158,136)];
     FBPStyleSettingsTile(tile,18,UIColor.blackColor);
-    CHECK(tile.configuration.background.visualEffect && tile.configuration.background.cornerRadius == 18);
+    CHECK(hasGlass(tile.configuration.background) && tile.layer.cornerRadius == 24);
     CHECK([bar hitTest:CGPointMake(22,25) withEvent:nil] == button);
     CHECK([FBPGlassMaterial() isKindOfClass:NSClassFromString(@"UIGlassEffect")]);
     CHECK(button.configuration && ![button backgroundImageForState:UIControlStateNormal]);
@@ -200,7 +210,7 @@ static void run(UIWindow *window) {
     button.selected = NO;
     [button sendActionsForControlEvents:UIControlEventTouchUpInside];
     CHECK(taps == 1);
-    CHECK([configured.configuration.background.visualEffect isKindOfClass:NSClassFromString(@"UIGlassEffect")]);
+    CHECK(hasGlass(configured.configuration.background));
     CHECK([configured.configuration.title isEqual:@"Follow"] && configured.configuration.image);
     CHECK(!FBPButtonLayerFill(configured.layer,UIColor.redColor.CGColor));
     CHECK(FBPButtonLayerFill(avatar.layer,UIColor.redColor.CGColor) != NULL);
@@ -215,7 +225,7 @@ static void run(UIWindow *window) {
     config.title = @"Following";
     configured.configuration = config;
     CHECK([configured.configuration.title isEqual:@"Following"]);
-    CHECK([configured.configuration.background.visualEffect isKindOfClass:NSClassFromString(@"UIGlassEffect")]);
+    CHECK(hasGlass(configured.configuration.background));
     [configured removeFromSuperview];
     CHECK([configured.configuration.baseBackgroundColor isEqual:UIColor.systemBlueColor]);
     [root addSubview:configured];
@@ -232,7 +242,7 @@ static void run(UIWindow *window) {
             FBPStyleSettingsTable(settings);
             FBPStyleSettingsRow(row);
             FBPStyleSettingsTile(tile,18,UIColor.blackColor);
-            CHECK(!tile.configuration && !row.backgroundConfiguration.visualEffect);
+            CHECK(!tile.configuration && !row.backgroundConfiguration.visualEffect && !row.backgroundConfiguration.customView && tile.layer.cornerRadius == 18);
             CHECK(!settings.backgroundView && row.accessoryView == toggle);
             CHECK([cell.backgroundConfiguration.backgroundColor isEqual:UIColor.whiteColor]);
             CHECK(bar.subviews.count == 1 && [bar.backgroundColor isEqual:UIColor.whiteColor]);
