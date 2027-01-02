@@ -14,6 +14,7 @@ NSString *FBPLocalizedString(NSString *key) { return key; }
 void FBPTraceEmit(NSString *line) {}
 void FBPTraceDidFire(const char *name) {}
 void FBPHealthAsked(NSString *key) {}
+void FBPSettingsWarm(void) {} // The host settings preload has no application in the fixture.
 int FBPLight(void) { return 0; }
 void FBPFramesScrolled(void) {}
 void FBPScreensScrolled(UIScrollView *list) {}
