@@ -221,7 +221,7 @@
 "reset.title" = "Đặt lại tất cả cài đặt";
 "row.allcomments.desc" = "Bình luận mở sẵn ở chế độ đầy đủ, không bị Facebook lọc bớt.";
 "row.allcomments.title" = "Luôn mở mọi bình luận";
-"row.anonstories.desc" = "Người đăng sẽ không thấy tên bạn trong danh sách người xem.";
+"row.anonstories.desc" = "Dấu ✓ trong Tin cho biết đã xem trên máy. Vòng Tin có thể vẫn mới. Chạm ✓ và xác nhận để gửi lượt xem.";
 "row.nosearchhistory.title" = "Không lưu lịch sử tìm kiếm";
 "row.nosearchhistory.desc" = "Từ khoá và người vừa tìm không vào mục Gần đây";
 "row.novisithistory.title" = "Không lưu trang đã xem";
@@ -391,8 +391,8 @@
 "story.markseen.title" = "Đánh dấu đã xem";
 "story.markseen.message" = "Gửi xác nhận đã xem Tin này ngay bây giờ?";
 "story.markseen.detail" = "Gửi xác nhận đã xem Tin này ngay.";
-"story.markseen.done" = "Đã đánh dấu đã xem";
-"story.markseen.failed" = "Đã xảy ra lỗi";
+"story.markseen.done" = "Đã yêu cầu Facebook ghi nhận lượt xem";
+"story.markseen.failed" = "Không thể xác nhận Tin này. Hãy mở lại đúng Tin.";
 "menu.quick" = "Bật nhanh";
 "menu.features" = "Tính năng";
 "menu.about" = "Thông tin";

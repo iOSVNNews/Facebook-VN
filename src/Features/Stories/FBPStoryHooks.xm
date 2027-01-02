@@ -30,7 +30,22 @@ static SEL FBPMarkSeenLegacySelector(void) {
 
 /// Set while the user explicitly asks to be marked as seen, so the suppression
 /// below lets that one call through.
-static BOOL gAllowSeenPassthrough = NO;
+static __thread BOOL gAllowSeenPassthrough = NO;
+
+// Only the lifetime of this exact model. No contact identifiers or disk cache.
+static char FBPViewedHereKey;
+static NSString *const FBPViewedHereChanged = @"FBPVStoryViewedHere";
+static id FBPStoryValue(id object, NSString *key) {
+    @try { return [object valueForKey:key]; }
+    @catch (__unused NSException *e) { return nil; }
+}
+static void FBPRememberStory(id thread) {
+    if (!thread || objc_getAssociatedObject(thread,&FBPViewedHereKey)) return;
+    objc_setAssociatedObject(thread,&FBPViewedHereKey,@YES,OBJC_ASSOCIATION_RETAIN);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [[NSNotificationCenter defaultCenter] postNotificationName:FBPViewedHereChanged object:thread];
+    });
+}
 
 #pragma mark - Incognito
 
@@ -44,7 +59,7 @@ static BOOL gAllowSeenPassthrough = NO;
 shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate
 skipSeenMutationForLastUnseenThread:(BOOL)skipMutation {
     FBPTraceFire("story.FBSnacksBucketsSeenStateManager.markThreadAsSeen.modern");
-    if (FBPEnabled(FBPKeyAnonymousStories) && !gAllowSeenPassthrough) return;
+    if (FBPEnabled(FBPKeyAnonymousStories) && !gAllowSeenPassthrough) { FBPRememberStory(thread); return; }
     %orig;
 }
 
@@ -61,7 +76,7 @@ skipSeenMutationForLastUnseenThread:(BOOL)skipMutation {
                   session:(id)session
 shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
     FBPTraceFire("story.FBSnacksBucketsSeenStateManager.markThreadAsSeen.legacy");
-    if (FBPEnabled(FBPKeyAnonymousStories) && !gAllowSeenPassthrough) return;
+    if (FBPEnabled(FBPKeyAnonymousStories) && !gAllowSeenPassthrough) { FBPRememberStory(thread); return; }
     %orig;
 }
 
@@ -133,29 +148,35 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
 
 @interface FBPStoryMenuTarget : NSObject
 @property (nonatomic, weak) UIViewController *controller;
+@property (nonatomic, strong) id selectedThread;
+@property (nonatomic, weak) UIButton *indicator;
 @end
 
 @implementation FBPStoryMenuTarget
+- (void)refreshLocalStatus:(NSNotification *)note {
+    UIButton *b = self.indicator;
+    if (!b) return;
+    id thread = FBPStoryValue(self.controller,@"currentThread");
+    if (note && note.object != thread) return;
+    BOOL viewed = thread && objc_getAssociatedObject(thread,&FBPViewedHereKey);
+    b.hidden = !FBPEnabled(FBPKeyAnonymousStories);
+    if (b.selected == viewed && b.accessibilityLabel.length) return;
+    b.selected = viewed;
+    b.accessibilityLabel = viewed ? @"Đã xem trên máy. Gửi xác nhận đã xem" : FBPL(@"story.markseen.title");
+    [b setImage:viewed ? [UIImage systemImageNamed:@"checkmark.circle.fill"] : [UIImage fbp_imageNamed:@"eye"] forState:UIControlStateNormal];
+}
 
 /// Reaches the seen-state manager the viewer already owns and drives the
 /// original implementation for the current thread.
 - (void)markCurrentThreadAsSeen {
     UIViewController *controller = self.controller;
-    id manager = [controller valueForKey:@"_bucketsSeenStateManager"];
-    if (!manager) {
+    id manager = FBPStoryValue(controller,@"_bucketsSeenStateManager");
+    id thread = FBPStoryValue(controller,@"currentThread");
+    id bucket = FBPStoryValue(controller,@"bucket");
+    id session = FBPStoryValue(controller,@"session");
+    if (!manager || !thread || thread != self.selectedThread || !bucket || !session) {
         [FBPToastManager.shared showMessage:FBPL(@"story.markseen.failed") success:NO];
         return;
-    }
-
-    id thread = nil;
-    id bucket = nil;
-    id session = nil;
-    @try {
-        thread  = [controller valueForKey:@"currentThread"];
-        bucket  = [controller valueForKey:@"bucket"];
-        session = [controller valueForKey:@"session"];
-    } @catch (NSException *exception) {
-        FBPLog(@"could not read thread/bucket/session: %@", exception.reason);
     }
 
     SEL modern = FBPMarkSeenModernSelector();
@@ -168,6 +189,10 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
     }
 
     NSMethodSignature *signature = [manager methodSignatureForSelector:selector];
+    if (signature.numberOfArguments != (selector == modern ? 7u : 6u)) {
+        [FBPToastManager.shared showMessage:FBPL(@"story.markseen.failed") success:NO];
+        return;
+    }
     NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
     invocation.target = manager;
     invocation.selector = selector;
@@ -179,9 +204,15 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
     [invocation setArgument:&yes atIndex:5];
     if (signature.numberOfArguments > 6) [invocation setArgument:&no atIndex:6];
 
-    gAllowSeenPassthrough = YES;
-    [invocation invoke];
-    gAllowSeenPassthrough = NO;
+    BOOL previous = gAllowSeenPassthrough;
+    @try {
+        gAllowSeenPassthrough = YES;
+        [invocation invoke];
+    } @catch (__unused NSException *e) {
+        [FBPToastManager.shared showMessage:FBPL(@"story.markseen.failed") success:NO];
+        return;
+    } @finally { gAllowSeenPassthrough = previous; }
+    FBPRememberStory(thread);
 
     [FBPToastManager.shared showMessage:FBPL(@"story.markseen.done") success:YES];
 }
@@ -190,6 +221,7 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
 /// it is wired straight to a confirmation prompt — matching the like confirmation
 /// — rather than an intermediate one-item menu.
 - (void)confirmAndMarkAsSeen {
+    self.selectedThread = FBPStoryValue(self.controller,@"currentThread");
     __weak typeof(self) weakSelf = self;
     [FBPAlert showWithTitle:FBPL(@"story.markseen.title")
                     message:FBPL(@"story.markseen.message")
@@ -280,9 +312,6 @@ static BOOL FBPStoryRowWanted(void) {
     return FBPEnabled(FBPKeyAnonymousStories);
 }
 
-/// Set once the row is actually built, so the fallback button stays out of the way.
-static BOOL gStoryRowInstalled = NO;
-
 %group FBPStoryMenu
 
 %hook FBSnacksTrayTileMenuConfiguration
@@ -307,6 +336,7 @@ static BOOL gStoryRowInstalled = NO;
 
     FBPStoryMenuTarget *target = [[FBPStoryMenuTarget alloc] init];
     target.controller = viewer;
+    target.selectedThread = FBPStoryValue(viewer,@"currentThread");
     // The row's block outlives this call, so the target is kept alive by the
     // viewer it acts on.
     objc_setAssociatedObject(viewer, kStoryTargetKey, target,
@@ -327,7 +357,6 @@ static BOOL gStoryRowInstalled = NO;
                    nil);
     if (!bridge) return %orig;
 
-    gStoryRowInstalled = YES;
     return FBPControlFromBridge()(bridge);
 }
 
@@ -335,22 +364,16 @@ static BOOL gStoryRowInstalled = NO;
 
 %end // FBPStoryMenu
 
-#pragma mark - Fallback button
+#pragma mark - Viewer status and manual action
 
-// If the row above never materialises — the debug slot is gated in a way that is
-// not observable here, or FBSharedDynamicFramework never loads — there still has
-// to be some way to mark a story as seen. This is that fallback, and it removes
-// itself the moment the menu row is confirmed to work.
-//
-// Position: level with Facebook's own header controls, immediately left of the
-// "..." button, where a user already looks for story actions.
-
+// The indicator remains available even after the menu was built in another viewer.
 static const void *kStoryButtonTargetKey = &kStoryButtonTargetKey;
 
 static void FBPInstallStoryFallbackButton(UIViewController *controller) {
-    if (gStoryRowInstalled) return;
-    if (!FBPEnabled(FBPKeyAnonymousStories)) return;
     if (!controller.isViewLoaded) return;
+    FBPStoryMenuTarget *existing = objc_getAssociatedObject(controller,kStoryButtonTargetKey);
+    if (existing.indicator.superview) { [existing refreshLocalStatus:nil]; return; }
+    if (!FBPEnabled(FBPKeyAnonymousStories)) return;
 
     UIView *host = controller.view;
     if (!host || [host viewWithTag:FBPViewTagStoryButton]) return;
@@ -381,6 +404,9 @@ static void FBPInstallStoryFallbackButton(UIViewController *controller) {
     button.layer.shadowOpacity = 0.5;
     button.layer.shadowOffset = CGSizeMake(0, 1);
     button.layer.shadowRadius = 3.0;
+    target.indicator = button;
+    [[NSNotificationCenter defaultCenter] addObserver:target selector:@selector(refreshLocalStatus:) name:FBPViewedHereChanged object:nil];
+    [target refreshLocalStatus:nil];
     [host addSubview:button];
     [host bringSubviewToFront:button];
 
