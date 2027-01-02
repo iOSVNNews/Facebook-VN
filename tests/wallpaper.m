@@ -226,9 +226,14 @@ static void run(UIWindow *window) {
     configured.configuration = config;
     CHECK([configured.configuration.title isEqual:@"Following"]);
     CHECK(hasGlass(configured.configuration.background));
+    // Detaching for reuse must keep the same pane to avoid a flash. The original
+    // full configuration is checked below when the user switches glass off.
+    UIView *paneBeforeReuse = configured.configuration.background.customView;
     [configured removeFromSuperview];
-    CHECK([configured.configuration.baseBackgroundColor isEqual:UIColor.systemBlueColor]);
+    CHECK(hasGlass(configured.configuration.background));
+    CHECK(configured.configuration.background.customView == paneBeforeReuse);
     [root addSubview:configured];
+    CHECK(configured.configuration.background.customView == paneBeforeReuse);
     UIEdgeInsets before = list.contentInset;
     later(.25,^{
         UITableViewCell *cell = list.visibleCells.firstObject;
