@@ -4,6 +4,26 @@
 #import <AVFoundation/AVFoundation.h>
 NSString *FBPLocalizedString(NSString *key) { return key; }
 
+// Isolate the visual fixture from the host's diagnostics, effects and session.
+#import "FBPTitle.h"
+#import "FBPFaces.h"
+#import "FBPScreens.h"
+#import "FBPTrace.h"
+#import "FBPExtras.h"
+#import "FBPHealth.h"
+void FBPTraceEmit(NSString *line) {}
+void FBPTraceDidFire(const char *name) {}
+void FBPHealthAsked(NSString *key) {}
+int FBPLight(void) { return 0; }
+void FBPFramesScrolled(void) {}
+void FBPScreensScrolled(UIScrollView *list) {}
+void FBPScreensFloated(UIView *panel) {}
+double FBPCostBegin(void) { return 0; }
+void FBPCostEnd(double began) {}
+UIImage *FBPArtImage(NSString *name) { return nil; }
+void FBPFacesLikeButton(UIView *control) {}
+void FBPEmojiFace(UIView *words) {}
+
 static void result(NSString *s) {
     [s writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/result"]
         atomically:YES encoding:NSUTF8StringEncoding error:nil];
